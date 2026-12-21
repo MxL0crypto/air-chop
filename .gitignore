@@ -1,0 +1,14 @@
+# Installierte Pakete (werden mit "npm install" neu geholt)
+node_modules
+
+# Fertig gebautes Spiel (entsteht mit "npm run build")
+dist
+
+# Geheime lokale Einstellungen – NIE ins Repo!
+.env.local
+.env.*.local
+
+# Sonstiges
+*.log
+.DS_Store
+Thumbs.db
