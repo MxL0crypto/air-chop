@@ -25,7 +25,7 @@
 - [x] CC-08 Zeitmodus
 - [x] CX-03 Bombe, Power-ups & Effekte
 - [x] CC-09 Arcade & Power-ups
-- [ ] CC-10 Combos & kritische Treffer
+- [x] CC-10 Combos & kritische Treffer
 
 ## Phase 3 – Rund machen
 - [ ] CX-04 Menüs & HUD gestalten

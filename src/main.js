@@ -117,7 +117,7 @@ startLoop((seconds, now) => {
     const field = game.getMode()?.field;
     const state = game.getState();
     if (field && (state === 'playing' || state === 'paused')) {
-      if (state === 'playing') field.cut(segments, height);
+      if (state === 'playing') field.cut(segments, height, blade.isSharp() ? blade.getCutId() : null);
       // In der Pause nur blass, damit die Schrift lesbar bleibt.
       ctx.globalAlpha = state === 'paused' ? 0.25 : 1;
       field.draw(ctx, height, alpha);

@@ -34,7 +34,7 @@ describe('Zeitmodus', () => {
     cut(mode, bomb());
     expect(mode.result().score).toBe(before - TIMED.bombPenalty);
     expect(mode.result().fruits).toBe(12);
-    expect(mode.field.effects.getLabels()).toMatchObject([{ text: '-10' }]);
+    expect(mode.field.effects.getLabels().at(-1)).toMatchObject({ text: '-10' });
     expect(mode.field.effects.isFlashing()).toBe(true);
   });
 

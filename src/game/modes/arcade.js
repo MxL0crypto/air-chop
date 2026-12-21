@@ -8,10 +8,11 @@ import { ARCADE } from '../../config.js';
 import { createTimedMode } from './timed.js';
 import { createArcadeSpawner, createPowerupTimers } from '../entities/powerup.js';
 
-export function createArcadeMode({ settings = ARCADE, spawner } = {}) {
+export function createArcadeMode({ settings = ARCADE, spawner, random } = {}) {
   const timers = createPowerupTimers(settings.powerups);
   const mode = createTimedMode({
     settings,
+    random,
     spawner: spawner ?? createArcadeSpawner({ timers, settings }),
   });
   const timed = { start: mode.start, update: mode.update, onFruitCut: mode.onFruitCut, result: mode.result };
@@ -36,9 +37,9 @@ export function createArcadeMode({ settings = ARCADE, spawner } = {}) {
       if (mode.getTimeLeft() === 0) timers.clear();
     },
     getPointsFactor: () => (timers.isActive('gold') ? settings.powerups.gold.factor : 1),
-    onFruitCut(fruit) {
+    onFruitCut(fruit, hit) {
       if (timers.isActive('frost')) frostFruits++;
-      timed.onFruitCut(fruit);
+      return timed.onFruitCut(fruit, hit);
     },
     onPowerup({ type }) {
       timers.activate(type.id);

@@ -10,27 +10,27 @@ export function createParticles({ settings = PARTICLES, random = Math.random } =
   const between = ([min, max]) => min + random() * (max - min);
 
   return {
-    /** Spritzer an (x, y), etwas in Wischrichtung (dx, dy: Länge 1). */
-    splash(x, y, color, dx = 0, dy = 0) {
+    /** Spritzer an (x, y), etwas in Wischrichtung (dx, dy: Länge 1). size: 2 = extra groß. */
+    splash(x, y, color, dx = 0, dy = 0, size = 1) {
       // Der Fleck besteht aus ein paar Kreisen: [Versatz x, Versatz y, Radius]
-      const blobs = [[0, 0, 0.045]];
+      const blobs = [[0, 0, 0.045 * size]];
       for (let i = 0; i < 6; i++) {
         const angle = random() * Math.PI * 2;
-        const far = 0.03 + random() * 0.04;
-        blobs.push([Math.cos(angle) * far, Math.sin(angle) * far, 0.008 + random() * 0.018]);
+        const far = (0.03 + random() * 0.04) * size;
+        blobs.push([Math.cos(angle) * far, Math.sin(angle) * far, (0.008 + random() * 0.018) * size]);
       }
       items.push({ stain: true, x, y, color, blobs, age: 0, life: settings.stainSeconds });
 
-      for (let i = 0; i < settings.dropsPerCut; i++) {
+      for (let i = 0; i < settings.dropsPerCut * size; i++) {
         const angle = random() * Math.PI * 2;
-        const speed = between(settings.dropSpeed);
+        const speed = between(settings.dropSpeed) * Math.sqrt(size);
         items.push({
           stain: false,
           x,
           y,
           vx: Math.cos(angle) * speed + dx * 0.25,
           vy: Math.sin(angle) * speed + dy * 0.25,
-          radius: between(settings.dropSize),
+          radius: between(settings.dropSize) * Math.sqrt(size),
           color,
           age: 0,
           life: settings.dropSeconds,

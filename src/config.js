@@ -208,6 +208,16 @@ export const ARCADE = {
   },
 };
 
+// --- Combos & kritische Treffer (alle Modi) ---
+export const SCORING = {
+  comboMin: 3, // ab so vielen Früchten in einem Schnitt gibt es den Combo-Bonus
+  criticalChance: 0.08, // Chance je Fruchttreffer (0.08 = 8 %)
+  // So schnell muss die Klinge dafür sein, in Bildschirm-Diagonalen pro Sekunde
+  // (scharf ist sie schon ab BLADE.sharpSpeed). Kommt "KRITISCH" nie? Kleiner machen.
+  criticalSpeed: 1.8,
+  criticalBonus: 10, // Extrapunkte
+};
+
 // --- Effekte ---
 export const EFFECTS = {
   flashSeconds: 0.25, // weißer Blitz bei einer Bombe
@@ -221,4 +231,10 @@ export const EFFECTS = {
   labelRise: 0.08, // so weit steigt die Schrift dabei nach oben (Bildschirmhöhen)
   bannerSeconds: 0.9, // großer Name beim Einsammeln eines Power-ups ("FROST!")
   bannerSize: 0.15, // Schriftgröße in Bildschirmhöhen
+  comboSeconds: 0.9, // "3er-Combo!" und "KRITISCH!" bleiben so lange
+  comboSize: 0.12, // Schriftgröße in Bildschirmhöhen
+  criticalSize: 0.11,
+  textGap: 0.1, // Abstand: "KRITISCH" über, "Combo" unter der Frucht (Bildschirmhöhen)
+  criticalSplash: 2, // so viel größer ist der Spritzer bei einem kritischen Treffer
+  freezeSeconds: 0.045, // Stopp-Effekt bei kritisch (0.045 s = 2–3 Bilder)
 };

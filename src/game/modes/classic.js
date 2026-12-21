@@ -7,10 +7,10 @@
 import { BOMB, CLASSIC } from '../../config.js';
 import { createField } from '../field.js';
 import { createSpawner } from '../spawner.js';
-import { createScore } from '../scoring.js';
+import { createScore, scoreCutEnd, scoreHit } from '../scoring.js';
 
-export function createClassicMode({ settings = CLASSIC, spawner } = {}) {
-  let score = createScore();
+export function createClassicMode({ settings = CLASSIC, spawner, random } = {}) {
+  let score = createScore({ random });
   let lives = settings.lives;
   let elapsed = 0; // Rundenzeit in Sekunden, steht nach dem letzten Leben still
   let endingFor = 0; // Sekunden seit dem letzten verlorenen Leben
@@ -26,13 +26,14 @@ export function createClassicMode({ settings = CLASSIC, spawner } = {}) {
     name: 'Klassisch',
     field: null,
     start() {
-      score = createScore();
+      score = createScore({ random });
       lives = settings.lives;
       elapsed = 0;
       endingFor = 0;
       mode.field = createField({
         spawner: spawner ?? createSpawner({ bombs: BOMB }),
         onCut: mode.onFruitCut,
+        onCutEnd: mode.onCutEnd,
         onMissed: mode.onFruitMissed,
         onBombCut: mode.onBombCut,
       });
@@ -41,10 +42,13 @@ export function createClassicMode({ settings = CLASSIC, spawner } = {}) {
     update(dt, realDt) {
       if (lives > 0) elapsed += realDt;
       else endingFor += realDt;
-      mode.field.step(dt);
+      mode.field.step(dt, realDt);
     },
-    onFruitCut(fruit) {
-      score.addFruit(fruit.type);
+    onFruitCut(fruit, hit) {
+      return scoreHit(score, mode.field.effects, fruit, hit);
+    },
+    onCutEnd(activeCutId) {
+      scoreCutEnd(score, mode.field.effects, activeCutId);
     },
     onFruitMissed(fruit) {
       mode.field.effects.cross(fruit.x, fruit.y);
@@ -60,6 +64,7 @@ export function createClassicMode({ settings = CLASSIC, spawner } = {}) {
       mode: 'classic',
       score: score.getPoints(),
       fruits: score.getFruits(),
+      ...score.getStats(),
       durationMs: Math.round(elapsed * 1000),
     }),
   };

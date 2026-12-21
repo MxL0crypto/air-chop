@@ -1,5 +1,5 @@
 // =============================================================================
-// Effekte: weißer Blitz, Wackeln, rotes X, Punktabzug und große Schrift. Positionen in Bildschirmhöhen.
+// Effekte: weißer Blitz, Wackeln, rotes X, Punktabzug und schwebende und große Schrift. Positionen in Bildschirmhöhen.
 // =============================================================================
 
 import { EFFECTS } from '../config.js';
@@ -20,8 +20,9 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
     cross(x, y) {
       crosses.push({ x, y, age: 0 });
     },
-    label(x, y, text) {
-      labels.push({ x, y, text, age: 0 });
+    /** Schwebende Schrift an einer Stelle. Ohne Angaben: roter Punktabzug. */
+    label(x, y, text, { color = '#FF5A4A', size = settings.labelSize, seconds = settings.labelSeconds } = {}) {
+      labels.push({ x, y, text, color, size, seconds, age: 0 });
     },
     /** Großer Schriftzug in der Bildmitte. */
     banner(text, color) {
@@ -33,7 +34,7 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
       for (const cross of crosses) cross.age += dt;
       crosses = crosses.filter((cross) => cross.age < settings.crossSeconds);
       for (const label of labels) label.age += dt;
-      labels = labels.filter((label) => label.age < settings.labelSeconds);
+      labels = labels.filter((label) => label.age < label.seconds);
       for (const banner of banners) banner.age += dt;
       banners = banners.filter((banner) => banner.age < settings.bannerSeconds);
     },
@@ -69,20 +70,24 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
     },
     /** Steigt langsam auf, verblasst und bleibt immer ganz im Bild. */
     drawLabels(ctx, width, height) {
-      const size = settings.labelSize * height;
+      // "Weniger Bewegung" am Gerät eingestellt: Schrift bleibt stehen (DESIGN.md).
+      const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       ctx.save();
-      ctx.font = `800 ${size}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = size * 0.18;
       ctx.strokeStyle = '#2B1708';
-      ctx.fillStyle = '#FF5A4A';
       const base = ctx.globalAlpha;
       for (const label of labels) {
-        const progress = label.age / settings.labelSeconds;
-        const x = Math.min(width - size, Math.max(size, label.x * height));
-        const y = Math.min(height - size, Math.max(size, (label.y - settings.labelRise * progress) * height));
+        const size = label.size * height;
+        ctx.font = `800 ${size}px "Lilita One", system-ui, sans-serif`;
+        ctx.lineWidth = size * 0.18;
+        ctx.fillStyle = label.color;
+        const progress = label.age / label.seconds;
+        const half = ctx.measureText(label.text).width / 2 + size * 0.1;
+        const rise = still ? 0 : settings.labelRise * progress;
+        const x = Math.min(width - half, Math.max(half, label.x * height));
+        const y = Math.min(height - size, Math.max(size, (label.y - rise) * height));
         ctx.globalAlpha = base * Math.min(1, 2 * (1 - progress));
         ctx.strokeText(label.text, x, y);
         ctx.fillText(label.text, x, y);

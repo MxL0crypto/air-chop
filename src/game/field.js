@@ -1,9 +1,10 @@
 // =============================================================================
 // Das Spielfeld einer Runde: Früchte, Bomben, Hälften, Saft und Effekte.
-// Ein Modus benutzt es und erfährt über onCut / onMissed / onBombCut, was passiert.
+// Ein Modus benutzt es und erfährt über onCut / onCutEnd / onMissed / onBombCut, was passiert.
 // Gerechnet wird in Bildschirmhöhen, nur Klinge und Zeichnen kennen Pixel.
 // =============================================================================
 
+import { EFFECTS } from '../config.js';
 import { createSpawner } from './spawner.js';
 import { createParticles } from './particles.js';
 import { createEffects } from './effects.js';
@@ -12,6 +13,7 @@ import { drawFruit } from './sprites.js';
 
 export function createField({
   onCut,
+  onCutEnd = () => {},
   onMissed,
   onBombCut = () => {},
   onPowerup = () => {},
@@ -22,6 +24,7 @@ export function createField({
   let fruits = []; // alles, was fliegt und geschnitten werden kann (auch Bomben)
   let stopped = false; // Runde entschieden: nichts Neues, nichts mehr schneiden
   let halves = [];
+  let freeze = 0; // Restzeit des Stopp-Effekts in Sekunden
   let aspect = 4 / 3; // Breite / Höhe
 
   const fallen = (body) => body.vy > 0 && body.y - Math.max(body.type.width, body.type.height) / 2 > 1;
@@ -31,6 +34,7 @@ export function createField({
     /** Runde entschieden: Was in der Luft ist, fliegt noch aus, zählt aber nicht mehr. */
     stop() {
       stopped = true;
+      onCutEnd(null); // eine laufende Combo noch gutschreiben
     },
     resize(width, height) {
       aspect = width / height;
@@ -45,6 +49,10 @@ export function createField({
     },
     /** realDt: echte Zeit für Blitz und Schriften, damit die Zeitlupe sie nicht dehnt. */
     step(dt, realDt = dt) {
+      if (freeze > 0) {
+        freeze -= realDt;
+        return;
+      }
       if (!stopped) fruits.push(...spawner.update(dt, aspect));
       for (const body of fruits) stepBody(body, dt);
       for (const body of halves) stepBody(body, dt);
@@ -59,8 +67,9 @@ export function createField({
     /**
      * Neue Segmente der scharfen Klinge (in Pixeln) gegen alle Früchte prüfen.
      * @param {number} height  Bildschirmhöhe in Pixeln
+     * @param {number | null} activeCutId  der noch laufende Schnitt, null = Klinge stumpf
      */
-    cut(segments, height) {
+    cut(segments, height, activeCutId = null) {
       for (const segment of segments) {
         const from = { x: segment.from.x / height, y: segment.from.y / height };
         const to = { x: segment.to.x / height, y: segment.to.y / height };
@@ -75,14 +84,19 @@ export function createField({
           const direction = { x: to.x - from.x, y: to.y - from.y };
           const length = Math.hypot(direction.x, direction.y) || 1;
           halves.push(...createHalves(fruit, direction));
-          particles.splash(fruit.x, fruit.y, fruit.type.juice, direction.x / length, direction.y / length);
+          let critical = false;
           if (fruit.isPowerup) onPowerup(fruit);
-          else onCut(fruit, { cutId: segment.cutId, speed: segment.speed });
+          else critical = Boolean(onCut(fruit, { cutId: segment.cutId, speed: segment.speed })?.critical);
+          if (critical) freeze = EFFECTS.freezeSeconds;
+          const size = critical ? EFFECTS.criticalSplash : 1;
+          particles.splash(fruit.x, fruit.y, fruit.type.juice, direction.x / length, direction.y / length, size);
           return false;
         });
       }
+      onCutEnd(activeCutId);
     },
-    draw(ctx, height, alpha) {
+    draw(ctx, height, frameAlpha) {
+      const alpha = freeze > 0 ? 1 : frameAlpha; // beim Stopp-Effekt steht das Bild wirklich
       const width = aspect * height;
       const shake = effects.shakeOffset();
       ctx.save();
