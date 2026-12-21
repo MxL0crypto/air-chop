@@ -4,8 +4,13 @@
 // Schlicht, werden in CC-11 schön gemacht. Alle Knöpfe sind Luft-Knöpfe.
 // =============================================================================
 
-import { CLASSIC, GAME, TIMED } from '../../config.js';
+import { CLASSIC, TIMED } from '../../config.js';
 import { createHoverButton } from '../hoverButton.js';
+import frostIcon from '../../assets/sprites/hud/frost-icon.svg';
+import goldIcon from '../../assets/sprites/hud/gold-icon.svg';
+import whirlIcon from '../../assets/sprites/hud/wirbel-icon.svg';
+
+const POWERUP_ICONS = { frost: frostIcon, gold: goldIcon, wirbel: whirlIcon };
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -68,6 +73,45 @@ function createTimer() {
   };
 }
 
+// Aktive Power-ups: oben in der Mitte Symbol + ablaufender Balken, dazu farbige Ränder.
+function createPowerupHud() {
+  const element = el('div', 'screen-powerups');
+  const frame = el('div', 'screen-frame');
+  frame.setAttribute('aria-hidden', 'true');
+  const items = {};
+  for (const [id, icon] of Object.entries(POWERUP_ICONS)) {
+    const item = el('div', `screen-powerup screen-powerup-${id}`);
+    const image = el('img');
+    image.src = icon;
+    image.alt = id;
+    const bar = el('div', 'screen-powerup-bar');
+    const fill = el('div', 'screen-powerup-fill');
+    bar.append(fill);
+    item.append(image, bar);
+    item.hidden = true;
+    element.append(item);
+    items[id] = { item, fill };
+  }
+
+  let shown = '';
+  return {
+    element,
+    frame,
+    /** active: Liste aus mode.getPowerups(), leer = nichts anzeigen */
+    show(active) {
+      for (const { id, fraction } of active) items[id].fill.style.transform = `scaleX(${fraction})`;
+      const ids = active.map(({ id }) => id).join();
+      if (ids === shown) return;
+      shown = ids;
+      for (const [id, { item }] of Object.entries(items)) item.hidden = !active.some((a) => a.id === id);
+      // Mehrere Ränder liegen ineinander, damit man jede Farbe sieht.
+      frame.style.boxShadow = active.map(({ color }, i) => `inset 0 0 0 ${8 * (i + 1)}px ${color}b3`)
+        .concat(active.map(({ color }) => `inset 0 0 60px 20px ${color}66`))
+        .join();
+    },
+  };
+}
+
 /**
  * @param {{ parent: HTMLElement, game: ReturnType<typeof import('../../game/game.js').createGame> }} options
  */
@@ -97,10 +141,11 @@ export function createScreens({ parent, game }) {
     el('p', 'screen-text', 'Halte deinen Zeigefinger über einen Knopf.'),
   );
 
-  const hud = el('p', 'screen-hud');
+  const hud = el('p', 'screen-hud screen-hud-score');
   const lives = createLives(CLASSIC.lives);
   const timer = createTimer();
-  addScreen('playing', [], hud, lives.element, timer.element);
+  const powerups = createPowerupHud();
+  addScreen('playing', [], powerups.frame, hud, lives.element, timer.element, powerups.element);
 
   const pauseText = el('p', 'screen-text');
   const countdown = el('p', 'screen-countdown');
@@ -142,14 +187,13 @@ export function createScreens({ parent, game }) {
       }
 
       const mode = game.getMode();
-      hud.classList.toggle('screen-hud-score', Boolean(mode?.field));
       lives.show(state === 'playing' || state === 'paused' ? mode?.getLives?.() : undefined);
       timer.show(state === 'playing' ? mode.getTimeLeft?.() : undefined);
-      if (state === 'playing' && mode.field) {
+      if (state === 'playing') {
+        const active = mode.getPowerups?.() ?? [];
+        powerups.show(active);
+        hud.classList.toggle('is-gold', active.some(({ id }) => id === 'gold'));
         write(hud, `Punkte: ${mode.result().score}`);
-      } else if (state === 'playing') {
-        const left = Math.ceil(GAME.placeholderRoundSeconds - mode.result().durationMs / 1000);
-        write(hud, `${mode.name} – Proberunde, noch ${Math.max(0, left)} s`);
       } else if (state === 'paused') {
         const number = game.getCountdown();
         write(countdown, number === null ? '' : String(number));

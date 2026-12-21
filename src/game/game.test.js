@@ -3,10 +3,18 @@ import { createGame } from './game.js';
 import { createClassicMode } from './modes/classic.js';
 import { createTimedMode } from './modes/timed.js';
 import { createArcadeMode } from './modes/arcade.js';
-import { GAME } from '../config.js';
+import { GAME, TIMED } from '../config.js';
 
 const HAND = { handPresent: true, blocked: false };
 const NO_HAND = { handPresent: false, blocked: false };
+
+// Kurze Runde ohne Würfe: endet sicher nach fester Zeit.
+const SHORT_SECONDS = 2;
+const shortRound = () =>
+  createTimedMode({
+    settings: { ...TIMED, seconds: SHORT_SECONDS, endDelaySeconds: 0 },
+    spawner: { update: () => [] },
+  });
 
 // Lässt das Spiel eine Weile in 60 Bildern pro Sekunde laufen.
 function run(game, seconds, input = HAND) {
@@ -23,8 +31,8 @@ function playing(modes = { classic: createClassicMode }) {
 describe('game', () => {
   it('geht von loading über menu nach playing und gameover und zurück', () => {
     const onRoundEnd = vi.fn(() => 'Abrechnung');
-    // Arcade-Platzhalter unter der Kennung 'classic': endet noch nach fester Zeit.
-    const game = createGame({ modes: { classic: createArcadeMode }, onRoundEnd });
+    // Kurze Runde unter der Kennung 'classic'.
+    const game = createGame({ modes: { classic: shortRound }, onRoundEnd });
     game.startRound('classic'); // beim Laden noch nicht erlaubt
     expect(game.getState()).toBe('loading');
     game.finishLoading();
@@ -33,7 +41,7 @@ describe('game', () => {
     expect(game.getState()).toBe('menu');
     game.startRound('classic');
     expect(game.getState()).toBe('playing');
-    run(game, GAME.placeholderRoundSeconds + 0.1);
+    run(game, SHORT_SECONDS + 0.1);
     expect(game.getState()).toBe('gameover');
     run(game, 1);
     expect(onRoundEnd).toHaveBeenCalledTimes(1);
@@ -41,7 +49,7 @@ describe('game', () => {
     game.retry();
     expect(game.getState()).toBe('playing');
     expect(game.getMode().result().durationMs).toBe(0);
-    run(game, GAME.placeholderRoundSeconds + 0.1);
+    run(game, SHORT_SECONDS + 0.1);
     game.toMenu();
     expect(game.getState()).toBe('menu');
   });
@@ -107,7 +115,7 @@ describe('game', () => {
       expect(mode[name]).toBeTypeOf('function');
     }
     mode.start();
-    expect(mode.result()).toEqual({ mode: mode.id, score: 0, fruits: 0, durationMs: 0 });
+    expect(mode.result()).toMatchObject({ mode: mode.id, score: 0, fruits: 0, durationMs: 0 });
     expect(mode.isOver()).toBe(false);
   });
 });

@@ -17,10 +17,8 @@ export function createSpawner({ settings = SPAWN, random = Math.random, bombs = 
   const level = () => Math.min(1, elapsed / settings.rampSeconds);
   const curve = ([from, to]) => from + (to - from) * level();
 
-  // Ein Wurf. aspect = Breite / Höhe des Bildschirms.
-  function throwObject(aspect, isBomb) {
-    const type = isBomb ? null : FRUIT_TYPES[Math.floor(random() * FRUIT_TYPES.length)];
-    const radius = isBomb ? bombs.size / 2 : Math.max(type.width, type.height) / 2;
+  // Flugbahn von unten. aspect = Breite / Höhe des Bildschirms.
+  function flight(aspect, radius) {
     const speed = curve(settings.speed);
     const gravity = FRUIT.gravity * speed * speed; // schneller, aber gleich hoch
     const x = between(settings.startRange) * aspect;
@@ -31,9 +29,15 @@ export function createSpawner({ settings = SPAWN, random = Math.random, bombs = 
     const flight = (2 * up) / gravity; // hoch und wieder runter
     const vx = ((aspect / 2 - x) * between(settings.towardCenter)) / flight;
     const spin = (random() * 2 - 1) * FRUIT.maxSpin * Math.PI * 2;
-    const flightData = { x, y, vx, vy: -up, gravity, spin };
+    return { x, y, vx, vy: -up, gravity, spin };
+  }
+
+  function throwObject(aspect, isBomb) {
+    const type = isBomb ? null : FRUIT_TYPES[Math.floor(random() * FRUIT_TYPES.length)];
+    const radius = isBomb ? bombs.size / 2 : Math.max(type.width, type.height) / 2;
+    const flightData = flight(aspect, radius);
     // Bomben drehen sich kaum, damit die Zündschnur oben erkennbar bleibt.
-    if (isBomb) return createBomb({ ...flightData, spin: spin * 0.3 });
+    if (isBomb) return createBomb({ ...flightData, spin: flightData.spin * 0.3 });
     return createFruit({ type, ...flightData, angle: random() * Math.PI * 2 });
   }
 
@@ -52,6 +56,7 @@ export function createSpawner({ settings = SPAWN, random = Math.random, bombs = 
   }
 
   return {
+    flight, // auch für Power-ups
     /** Gibt die in diesem Schritt geworfenen Früchte und Bomben zurück. */
     update(dt, aspect) {
       elapsed += dt;

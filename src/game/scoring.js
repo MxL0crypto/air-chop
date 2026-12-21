@@ -9,8 +9,9 @@ export function createScore() {
   let points = 0;
   let fruits = 0;
   return {
-    addFruit(type) {
-      points += type.points;
+    /** factor: 2 = doppelte Punkte (Power-up Gold). */
+    addFruit(type, factor = 1) {
+      points += type.points * factor;
       fruits++;
     },
     /** Punktabzug, nie unter 0. */

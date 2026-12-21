@@ -29,6 +29,7 @@ export function createTimedMode({ settings = TIMED, spawner } = {}) {
         onCut: mode.onFruitCut,
         onMissed: mode.onFruitMissed,
         onBombCut: mode.onBombCut,
+        onPowerup: mode.onPowerup, // nur Arcade
       });
     },
     /** dt: Physik-Zeit (mit Zeitlupe), realDt: echte Zeit – beides in Sekunden. */
@@ -43,10 +44,10 @@ export function createTimedMode({ settings = TIMED, spawner } = {}) {
           mode.field.stop();
         }
       }
-      mode.field.step(dt);
+      mode.field.step(dt, realDt);
     },
     onFruitCut(fruit) {
-      score.addFruit(fruit.type);
+      score.addFruit(fruit.type, mode.getPointsFactor?.());
     },
     onFruitMissed() {},
     onBombCut(bomb) {

@@ -1,27 +1,51 @@
-// Arcade mit Power-ups. Noch leer: Die Regeln kommen in CC-09.
+// =============================================================================
+// Modus Arcade: Regeln wie im Zeitmodus, dazu Power-ups
+// Frost = Zeitlupe (die Rundenzeit läuft normal), Gold = doppelte Punkte,
+// Wirbel = viele Früchte von den Seiten, keine Bomben.
+// =============================================================================
 
-import { GAME } from '../../config.js';
+import { ARCADE } from '../../config.js';
+import { createTimedMode } from './timed.js';
+import { createArcadeSpawner, createPowerupTimers } from '../entities/powerup.js';
 
-export function createArcadeMode() {
-  let score = 0;
-  let elapsed = 0; // Rundenzeit in Sekunden
+export function createArcadeMode({ settings = ARCADE, spawner } = {}) {
+  const timers = createPowerupTimers(settings.powerups);
+  const mode = createTimedMode({
+    settings,
+    spawner: spawner ?? createArcadeSpawner({ timers, settings }),
+  });
+  const timed = { start: mode.start, update: mode.update, onFruitCut: mode.onFruitCut, result: mode.result };
+  // Für die Erfolge (kommen später):
+  let used = new Set(); // in dieser Runde aktivierte Power-ups
+  let frostFruits = 0; // während Frost geschnittene Früchte
 
-  return {
+  return Object.assign(mode, {
     id: 'arcade',
     name: 'Arcade',
     start() {
-      score = 0;
-      elapsed = 0;
+      timers.clear();
+      used = new Set();
+      frostFruits = 0;
+      timed.start();
     },
-    /** dt: Physik-Zeit (mit Zeitlupe), realDt: echte Zeit – beides in Sekunden. */
     update(dt, realDt) {
-      elapsed += realDt;
+      timers.update(realDt);
+      if (timers.isActive('wirbel')) mode.field.removeBombs();
+      const scale = timers.isActive('frost') ? settings.powerups.frost.timeScale : 1;
+      timed.update(dt * scale, realDt);
+      if (mode.getTimeLeft() === 0) timers.clear();
     },
-    onFruitCut(fruit) {},
-    onFruitMissed(fruit) {},
-    onBombCut(bomb) {},
-    // VORLÄUFIG: Proberunde endet nach fester Zeit.
-    isOver: () => elapsed >= GAME.placeholderRoundSeconds,
-    result: () => ({ mode: 'arcade', score, fruits: 0, durationMs: Math.round(elapsed * 1000) }),
-  };
+    getPointsFactor: () => (timers.isActive('gold') ? settings.powerups.gold.factor : 1),
+    onFruitCut(fruit) {
+      if (timers.isActive('frost')) frostFruits++;
+      timed.onFruitCut(fruit);
+    },
+    onPowerup({ type }) {
+      timers.activate(type.id);
+      used.add(type.id);
+      mode.field.effects.banner(`${type.name.toUpperCase()}!`, type.color);
+    },
+    getPowerups: timers.list,
+    result: () => ({ ...timed.result(), mode: 'arcade', powerups: [...used], frostFruits }),
+  });
 }

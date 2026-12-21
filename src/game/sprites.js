@@ -1,5 +1,5 @@
 // =============================================================================
-// Grafiken für Früchte und Bomben
+// Grafiken für Früchte, Bomben und Power-ups
 // Liegt in src/assets/sprites/ eine <name>.svg (bzw. -links / -rechts), wird sie
 // genommen, sonst ein Platzhalter gezeichnet. Jede SVG wird nur einmal pro
 // Größe in ein Bitmap umgewandelt.
@@ -7,6 +7,7 @@
 
 import { BOMB } from '../config.js';
 import { drawBombShape } from './entities/bomb.js';
+import { drawPowerupShape } from './entities/powerup.js';
 
 const files = import.meta.glob('../assets/sprites/*.svg', { eager: true, query: '?url', import: 'default' });
 const RASTER = 256; // Zeichenfläche der SVGs (DESIGN.md)
@@ -119,6 +120,7 @@ export function drawFruit(ctx, body, unit, alpha) {
   const suffix = side === 0 ? '' : side < 0 ? '-links' : '-rechts';
   if (!drawSprite(ctx, body.type, suffix, unit)) {
     if (body.isBomb) drawBombShape(ctx, (body.type.width * unit) / 2, body.age);
+    else if (body.isPowerup) drawPowerupShape(ctx, body.type, side, unit);
     else drawPlaceholder(ctx, body.type, side, unit);
   }
   ctx.restore();

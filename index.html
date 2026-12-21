@@ -180,6 +180,56 @@
         font-size: clamp(1.6rem, 4vw, 2.4rem);
         font-weight: 800;
       }
+      .screen-hud-score.is-gold {
+        color: #ffc04d;
+      }
+      .screen-frame {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .screen-powerups {
+        position: absolute;
+        top: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 1rem;
+      }
+      .screen-powerup {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.3rem;
+        width: clamp(4rem, 9vw, 6rem);
+        padding: 0.4rem;
+        border-radius: 1rem;
+        background: rgba(27, 27, 47, 0.8);
+      }
+      .screen-powerup[hidden] {
+        display: none;
+      }
+      .screen-powerup img {
+        width: 60%;
+      }
+      .screen-powerup-bar {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 241, 204, 0.25);
+      }
+      .screen-powerup-fill {
+        height: 100%;
+        transform-origin: left;
+        background: #a7eaff;
+      }
+      .screen-powerup-gold .screen-powerup-fill {
+        background: #ffc04d;
+      }
+      .screen-powerup-wirbel .screen-powerup-fill {
+        background: #cfabff;
+      }
       .screen-lives {
         position: absolute;
         top: 1rem;

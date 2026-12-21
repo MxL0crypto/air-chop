@@ -23,8 +23,8 @@
 - [x] CX-02 Obst- & Gemüse-Grafiken
 - [x] CC-07 Modus Klassisch
 - [x] CC-08 Zeitmodus
-- [ ] CX-03 Bombe, Power-ups & Effekte
-- [ ] CC-09 Arcade & Power-ups
+- [x] CX-03 Bombe, Power-ups & Effekte
+- [x] CC-09 Arcade & Power-ups
 - [ ] CC-10 Combos & kritische Treffer
 
 ## Phase 3 – Rund machen

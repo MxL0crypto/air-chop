@@ -85,8 +85,6 @@ export const GAME = {
   handGraceMs: 300,
   // Länge des Countdowns nach einer Pause (Sekunden).
   countdownSeconds: 3,
-  // VORLÄUFIG: So lange dauert die leere Proberunde in Arcade (Sekunden).
-  placeholderRoundSeconds: 15,
 };
 
 // --- Luft-Knöpfe ---
@@ -184,6 +182,32 @@ export const TIMED = {
   },
 };
 
+// --- Arcade ---
+export const ARCADE = {
+  ...TIMED, // Länge, Bombenabzug und Würfe wie im Zeitmodus
+  bombs: BOMB,
+  powerups: {
+    interval: [8, 12], // alle so viele Sekunden fliegt ein Power-up (zufällig dazwischen)
+    size: 0.2, // Durchmesser samt Leuchtring in Bildschirmhöhen
+    hitScale: 0.95, // Trefferfläche (der Leuchtring zählt fast ganz mit)
+    frost: {
+      seconds: 5,
+      timeScale: 0.5, // Zeitlupe: 0.5 = halb so schnell
+    },
+    gold: {
+      seconds: 8,
+      factor: 2, // Punkte mal so viel
+    },
+    wirbel: {
+      seconds: 4,
+      throwEvery: 0.15, // alle so viele Sekunden eine Frucht, abwechselnd links und rechts
+      startHeight: [0.5, 0.8], // Starthöhe von oben gemessen (0 = oben, 1 = unten)
+      up: [0.4, 0.9], // Schwung nach oben (Bildschirmhöhen pro Sekunde)
+      across: [0.3, 0.6], // Tempo zur Seite (Bildschirmbreiten pro Sekunde)
+    },
+  },
+};
+
 // --- Effekte ---
 export const EFFECTS = {
   flashSeconds: 0.25, // weißer Blitz bei einer Bombe
@@ -195,4 +219,6 @@ export const EFFECTS = {
   labelSeconds: 0.9, // Punktabzug ("-10") an der Stelle der Bombe
   labelSize: 0.09, // Schriftgröße in Bildschirmhöhen
   labelRise: 0.08, // so weit steigt die Schrift dabei nach oben (Bildschirmhöhen)
+  bannerSeconds: 0.9, // großer Name beim Einsammeln eines Power-ups ("FROST!")
+  bannerSize: 0.15, // Schriftgröße in Bildschirmhöhen
 };

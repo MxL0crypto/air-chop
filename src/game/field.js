@@ -14,6 +14,7 @@ export function createField({
   onCut,
   onMissed,
   onBombCut = () => {},
+  onPowerup = () => {},
   spawner = createSpawner(),
   particles = createParticles(),
   effects = createEffects(),
@@ -37,17 +38,23 @@ export function createField({
     add(fruit) {
       fruits.push(fruit);
     },
-    step(dt) {
+    /** Alle fliegenden Bomben zerplatzen lassen, ohne Strafe (Power-up Wirbel). */
+    removeBombs() {
+      for (const body of fruits) if (body.isBomb) particles.shatter(body.x, body.y);
+      fruits = fruits.filter((body) => !body.isBomb);
+    },
+    /** realDt: echte Zeit für Blitz und Schriften, damit die Zeitlupe sie nicht dehnt. */
+    step(dt, realDt = dt) {
       if (!stopped) fruits.push(...spawner.update(dt, aspect));
       for (const body of fruits) stepBody(body, dt);
       for (const body of halves) stepBody(body, dt);
       particles.step(dt);
-      effects.step(dt);
+      effects.step(realDt);
       halves = halves.filter((body) => !fallen(body));
       const missed = fruits.filter(fallen);
       fruits = fruits.filter((body) => !fallen(body));
-      // Verpasste Bomben sind egal. stopped wird je Frucht neu geprüft.
-      for (const body of missed) if (!stopped && !body.isBomb) onMissed(body);
+      // Verpasste Bomben und Power-ups sind egal. stopped wird je Frucht neu geprüft.
+      for (const body of missed) if (!stopped && !body.isBomb && !body.isPowerup) onMissed(body);
     },
     /**
      * Neue Segmente der scharfen Klinge (in Pixeln) gegen alle Früchte prüfen.
@@ -69,7 +76,8 @@ export function createField({
           const length = Math.hypot(direction.x, direction.y) || 1;
           halves.push(...createHalves(fruit, direction));
           particles.splash(fruit.x, fruit.y, fruit.type.juice, direction.x / length, direction.y / length);
-          onCut(fruit, { cutId: segment.cutId, speed: segment.speed });
+          if (fruit.isPowerup) onPowerup(fruit);
+          else onCut(fruit, { cutId: segment.cutId, speed: segment.speed });
           return false;
         });
       }
@@ -87,6 +95,7 @@ export function createField({
       ctx.restore();
       effects.drawFlash(ctx, width, height); // Blitz wackelt nicht mit
       effects.drawLabels(ctx, width, height); // über dem Blitz, damit man den Abzug sofort sieht
+      effects.drawBanners(ctx, width, height);
     },
     getFruits: () => fruits,
     getHalves: () => halves,
