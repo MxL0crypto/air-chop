@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Air Chop – Hauptmenü, Sonniger Obstmarkt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=swap">
+<style>
+body{margin:0}
+button{font-family:'Lilita One','Nunito',system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:1180px;height:820px;overflow:hidden;box-sizing:border-box;padding:36px 80px 0;display:flex;flex-direction:column;gap:32px;background:#2A2016;font-family:'Lilita One','Nunito',system-ui,sans-serif;color:#2B1708">
+
+<!-- gespiegeltes, abgedunkeltes Kamerabild (Platzhalter-Silhouette) -->
+<svg aria-hidden="true" viewBox="0 0 1180 820" style="position:absolute;inset:0;width:100%;height:100%" preserveAspectRatio="none">
+<defs><filter id="blurA"><feGaussianBlur stdDeviation="14"/></filter>
+<radialGradient id="glowA" cx="50%" cy="20%" r="70%"><stop offset="0" stop-color="#8A5A1E" stop-opacity=".55"/><stop offset="1" stop-color="#2A2016" stop-opacity="0"/></radialGradient></defs>
+<rect width="1180" height="820" fill="url(#glowA)"/>
+<g filter="url(#blurA)" fill="#5B4630" opacity=".55"><circle cx="590" cy="330" r="120"/><ellipse cx="590" cy="760" rx="330" ry="260"/><rect x="520" y="420" width="140" height="110"/></g>
+</svg>
+
+<!-- Logo -->
+<div style="position:relative;height:200px;flex:none;display:flex;align-items:center;justify-content:center">
+<svg aria-hidden="true" viewBox="0 0 120 120" style="position:absolute;left:10px;top:30px;width:150px;height:150px;transform:rotate(-12deg)">
+<circle cx="60" cy="64" r="44" fill="#FF9A2E" stroke="#2B1708" stroke-width="6"/>
+<path d="M60 22c0-12 10-16 20-14-2 10-8 16-20 14z" fill="#7ED957" stroke="#2B1708" stroke-width="5" stroke-linejoin="round"/>
+<path d="M32 52a32 32 0 0 1 20-20" fill="none" stroke="#FFF1CC" stroke-width="7" stroke-linecap="round"/>
+</svg>
+<svg aria-hidden="true" viewBox="0 0 140 90" style="position:absolute;right:0;top:26px;width:190px;height:122px;transform:rotate(14deg)">
+<path d="M10 12h120a60 60 0 0 1-120 0z" fill="#7ED957" stroke="#2B1708" stroke-width="6" stroke-linejoin="round"/>
+<path d="M22 12h96a48 48 0 0 1-96 0z" fill="#FF5A4A"/>
+<path d="M22 12h96" stroke="#2B1708" stroke-width="5"/>
+<g fill="#2B1708"><ellipse cx="50" cy="32" rx="4" ry="7"/><ellipse cx="70" cy="40" rx="4" ry="7"/><ellipse cx="90" cy="32" rx="4" ry="7"/></g>
+<path d="M30 26a30 30 0 0 0 10 16" fill="none" stroke="#FFF1CC" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<h1 style="margin:0;font-size:156px;line-height:1;font-weight:400;color:#FFF1CC;-webkit-text-stroke:16px #2B1708;paint-order:stroke fill;text-shadow:0 10px 0 #2B1708;letter-spacing:2px;transform:rotate(-3deg)">Air <span style="color:#FFD23F">Chop</span></h1>
+</div>
+
+<!-- Hauptmodi -->
+<div style="position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;flex:none">
+<button type="button" style="position:relative;height:200px;border:6px solid #2B1708;border-radius:40px;background:#7ED957;box-shadow:0 10px 0 #2B1708;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:54px;color:#2B1708;padding:0">
+<span style="position:absolute;left:34px;top:14px;width:70px;height:12px;border-radius:8px;background:rgba(255,255,255,.6)"></span>
+<svg aria-hidden="true" viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#2B1708" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="24" r="19" fill="#FFF1CC"/><path d="M24 5v38M5 24h38M11 11l26 26M37 11L11 37"/></svg>
+Klassisch</button>
+<button type="button" style="position:relative;height:200px;border:6px solid #2B1708;border-radius:40px;background:#FF9A2E;box-shadow:0 0 0 6px #FFFFFF,0 0 40px 10px rgba(255,210,63,.75),0 14px 0 6px #2B1708;transform:scale(1.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:54px;color:#2B1708;padding:0;z-index:2">
+<span style="position:absolute;left:34px;top:14px;width:70px;height:12px;border-radius:8px;background:rgba(255,255,255,.6)"></span>
+<svg aria-hidden="true" viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#2B1708" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="24" r="19" fill="#FFF1CC"/><path d="M24 12v13l9 6"/></svg>
+Zeitmodus
+<!-- Zeigefinger-Cursor mit Ring, halb voll -->
+<svg aria-hidden="true" viewBox="0 0 120 120" style="position:absolute;right:-46px;bottom:-60px;width:112px;height:112px;overflow:visible">
+<circle cx="60" cy="60" r="44" fill="none" stroke="#2B1708" stroke-width="20"/>
+<circle cx="60" cy="60" r="44" fill="none" stroke="#FFFFFF" stroke-width="10" opacity=".55"/>
+<circle cx="60" cy="60" r="44" fill="none" stroke="#6FE9FF" stroke-width="10" stroke-linecap="round" stroke-dasharray="138 276" transform="rotate(-90 60 60)"/>
+<circle cx="60" cy="60" r="16" fill="#FFFFFF" stroke="#2B1708" stroke-width="5"/>
+<circle cx="60" cy="60" r="7" fill="#6FE9FF"/>
+</svg>
+</button>
+<button type="button" style="position:relative;height:200px;border:6px solid #2B1708;border-radius:40px;background:#FFD23F;box-shadow:0 10px 0 #2B1708;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:54px;color:#2B1708;padding:0">
+<span style="position:absolute;left:34px;top:14px;width:70px;height:12px;border-radius:8px;background:rgba(255,255,255,.6)"></span>
+<svg aria-hidden="true" viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#2B1708" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M28 3L9 27h13l-3 18 20-26H26z" fill="#FFF1CC"/></svg>
+Arcade</button>
+</div>
+
+<!-- Weitere Knöpfe -->
+<div style="position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;flex:none">
+<button type="button" style="position:relative;height:140px;border:6px solid #2B1708;border-radius:34px;background:#FFF1CC;box-shadow:0 8px 0 #2B1708;display:flex;align-items:center;justify-content:center;gap:16px;font-size:40px;color:#2B1708;padding:0">
+<svg aria-hidden="true" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="#2B1708" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="#FFD23F"/><path d="M14 10H6c0 8 3 12 8 12M34 10h8c0 8-3 12-8 12M24 28v8M15 42h18"/></svg>
+Bestenliste</button>
+<button type="button" style="position:relative;height:140px;border:6px solid #2B1708;border-radius:34px;background:#FFF1CC;box-shadow:0 8px 0 #2B1708;display:flex;align-items:center;justify-content:center;gap:16px;font-size:40px;color:#2B1708;padding:0">
+<svg aria-hidden="true" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="#2B1708" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M40 6L16 30l4 4L44 10z" fill="#6FE9FF"/><path d="M14 32l-8 8M10 28l10 10"/></svg>
+Klingen</button>
+<button type="button" style="position:relative;height:140px;border:6px solid #2B1708;border-radius:34px;background:#FFF1CC;box-shadow:0 8px 0 #2B1708;display:flex;align-items:center;justify-content:center;gap:16px;font-size:40px;color:#2B1708;padding:0">
+<svg aria-hidden="true" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="#2B1708" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 4l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 19l14-2z" fill="#FF9A2E"/></svg>
+Erfolge</button>
+</div>
+
+<!-- Unten -->
+<div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;flex:none;height:100px">
+<button type="button" style="position:relative;width:320px;height:100px;border:6px solid #2B1708;border-radius:34px;background:#FFF1CC;box-shadow:0 8px 0 #2B1708;display:flex;align-items:center;justify-content:center;gap:16px;font-size:40px;color:#2B1708;padding:0">
+<svg aria-hidden="true" viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="#2B1708" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="24" r="19" fill="#7ED957"/><path d="M19 15l14 9-14 9z" fill="#FFF1CC"/></svg>
+Tutorial</button>
+<svg aria-hidden="true" viewBox="0 0 240 100" style="width:190px;height:80px">
+<path d="M8 90 Q110 70 230 8" fill="none" stroke="#6FE9FF" stroke-width="18" stroke-linecap="round" opacity=".35"/>
+<path d="M8 90 Q110 70 230 8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+<g transform="translate(70,30) rotate(-18)"><path d="M0 0a24 24 0 0 0 48 0z" fill="#FF5A4A" stroke="#2B1708" stroke-width="5" stroke-linejoin="round"/><path d="M10 8a14 14 0 0 0 6 10" fill="none" stroke="#FFF1CC" stroke-width="4" stroke-linecap="round"/></g>
+</svg>
+<div style="width:470px;height:100px;box-sizing:border-box;border:6px solid #2B1708;border-radius:34px;background:#FFF1CC;box-shadow:0 8px 0 #2B1708;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 28px;font-size:34px">
+<span style="white-space:nowrap">Kamerabild zeigen</span>
+<span role="img" aria-label="Schalter an" style="position:relative;width:96px;height:52px;border:5px solid #2B1708;border-radius:30px;background:#7ED957;box-sizing:border-box;flex:none"><span style="position:absolute;right:3px;top:3px;width:36px;height:36px;border:5px solid #2B1708;border-radius:50%;background:#FFFFFF;box-sizing:border-box"></span></span>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

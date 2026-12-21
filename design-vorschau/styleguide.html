@@ -1,0 +1,351 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Air Chop – Sonniger Obstmarkt</title>
+  <link rel="stylesheet" href="../src/styles/fonts.css">
+  <link rel="stylesheet" href="../src/styles/tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--color-background);
+      color: var(--color-text);
+      font: var(--weight-body) var(--size-body)/var(--leading-body) var(--font-body);
+    }
+    main {
+      max-width: 1180px;
+      padding: 36px clamp(20px, 6.8vw, var(--space-4)) 64px;
+      margin-inline: auto;
+    }
+    h1, h2, h3, .display {
+      margin: 0;
+      font: var(--weight-display) var(--size-heading)/var(--leading-display) var(--font-display);
+    }
+    header { text-align: center; padding-block: 20px; }
+    h1 {
+      font-size: clamp(56px, 13vw, var(--size-title));
+      -webkit-text-stroke: min(1.35vw, var(--stroke-logo)) var(--color-ink);
+      paint-order: stroke fill;
+      text-shadow: var(--shadow-logo);
+      transform: rotate(-3deg);
+    }
+    h1 span { color: var(--color-primary); }
+    p { margin: var(--space-1) 0 0; }
+    section { margin-top: 40px; }
+    .label, .swatches { color: var(--color-muted); font-size: var(--size-small); }
+
+    .states {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+      gap: var(--target-gap);
+      margin-top: var(--space-2);
+    }
+    .specimen { min-width: 0; }
+    .specimen > p:first-child { margin: 0 0 var(--space-2); }
+    .demo-button {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      width: 100%;
+      height: var(--target-height-large);
+      padding: 25px 8px 8px;
+      border: var(--stroke-ui) solid var(--color-ink);
+      border-radius: var(--radius-button-large);
+      background: var(--color-text);
+      color: var(--color-ink);
+      box-shadow: var(--shadow-button);
+      font: var(--weight-display) clamp(var(--size-button), 4.6vw, var(--size-button-large))/var(--leading-display) var(--font-display);
+      transition: transform var(--duration-press) var(--ease-standard), box-shadow var(--duration-press) var(--ease-standard);
+    }
+    .demo-button::before {
+      content: "";
+      position: absolute;
+      inset: 14px auto auto 34px;
+      width: var(--shine-width);
+      height: var(--shine-height);
+      border-radius: var(--shine-radius);
+      background: var(--color-shine);
+    }
+    .mode-icon {
+      width: 64px;
+      height: 64px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: var(--stroke-icon);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .classic { background: var(--color-success); }
+    .hover-demo {
+      z-index: 1;
+      background: var(--color-accent);
+      transform: scale(var(--hover-scale));
+      box-shadow: var(--shadow-active);
+    }
+    .arcade { background: var(--color-primary); }
+    .pressed, .demo-button:active {
+      transform: translateY(var(--offset-press));
+      box-shadow: 0 calc(var(--shadow-button-depth) - var(--offset-press)) 0 var(--color-ink);
+    }
+    .demo-button:focus-visible { outline: var(--stroke-ui) solid var(--color-blade); outline-offset: 7px; }
+    .secondary {
+      flex-direction: row;
+      height: var(--target-height-secondary);
+      padding: 10px;
+      border-radius: var(--radius-button);
+      font-size: var(--size-button);
+    }
+    .secondary::before { content: none; }
+    .demo-button:disabled { background: var(--color-locked); color: var(--color-text); opacity: 1; }
+    .secondary .mode-icon { width: 48px; height: 48px; }
+    .cursor {
+      pointer-events: none;
+      position: absolute;
+      right: -14px;
+      bottom: -34px;
+      width: var(--target-ring);
+      height: var(--target-ring);
+      overflow: visible;
+    }
+    .ring-outline { stroke: var(--color-ink); stroke-width: 20px; }
+    .ring-track, .ring-fill { stroke-width: var(--target-ring-stroke); }
+    .ring-track { stroke: var(--color-white); opacity: .55; }
+    .ring-fill {
+      stroke: var(--color-blade);
+      stroke-linecap: round;
+      stroke-dasharray: 50 100;
+      transform-origin: center;
+      transform: rotate(-90deg);
+    }
+    .hover-demo:is(:hover, :focus-visible) .ring-fill {
+      animation: dwell var(--duration-dwell) var(--ease-linear) both;
+    }
+    @keyframes dwell { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 100 100; } }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+      align-items: start;
+      gap: var(--space-1);
+      min-height: 390px;
+      margin-top: var(--space-2);
+      padding: var(--space-2);
+      border: var(--stroke-ui) solid var(--color-ink);
+      border-radius: var(--radius-panel);
+      background: radial-gradient(ellipse at 50% 70%, #5B4630, var(--color-background) 72%);
+    }
+    .stage-art {
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      margin-inline: auto;
+      width: min(560px, 100%);
+    }
+    .hud {
+      display: grid;
+      gap: var(--space-1);
+      padding: 10px var(--space-2);
+      border: var(--stroke-ui) solid var(--color-ink);
+      border-radius: var(--radius-panel);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-panel);
+    }
+    .points { justify-self: start; }
+    .points strong { font-size: var(--size-score); color: var(--color-primary); }
+    .timer { justify-self: end; background: var(--color-danger); text-align: right; color: var(--color-ink); }
+    .timer .label { color: inherit; }
+    .timer strong { font-size: var(--size-urgent); }
+    .frost { color: var(--color-frost); text-align: center; }
+    .frost span { display: flex; justify-content: center; align-items: center; gap: var(--space-1); }
+    progress {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--color-frost);
+    }
+    .type-scale { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+    .final-score { font-size: var(--size-score-final); color: var(--color-primary); }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-2);
+      padding: 0;
+      list-style: none;
+    }
+    .swatch {
+      display: block;
+      height: 56px;
+      margin-bottom: var(--space-1);
+      background: var(--swatch);
+      border: 2px solid var(--color-muted);
+      border-radius: var(--radius-button);
+    }
+    .swatches code { display: block; }
+    @media (max-width: 520px) {
+      .stage { min-height: 450px; }
+      .timer { justify-self: start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .demo-button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Air <span>Chop</span></h1>
+      <p>Styleguide · Sonniger Obstmarkt</p>
+    </header>
+
+    <section aria-labelledby="buttons-title">
+      <h2 id="buttons-title">Knopf-Zustände</h2>
+      <div class="states">
+        <div class="specimen">
+          <p class="label">Normal</p>
+          <button class="demo-button classic" type="button">
+            <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="19" fill="var(--color-text)"/>
+              <path d="M24 5v38M5 24h38M11 11l26 26M37 11 11 37"/>
+            </svg>
+            Klassisch
+          </button>
+        </div>
+        <div class="specimen">
+          <p class="label">Finger drüber</p>
+          <button class="demo-button hover-demo" type="button">
+            <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="19" fill="var(--color-text)"/>
+              <path d="M24 12v13l9 6"/>
+            </svg>
+            Zeitmodus
+            <svg class="cursor" viewBox="0 0 120 120" aria-hidden="true" fill="none">
+              <circle class="ring-outline" cx="60" cy="60" r="44"/>
+              <circle class="ring-track" cx="60" cy="60" r="44"/>
+              <circle class="ring-fill" cx="60" cy="60" r="44" pathLength="100"/>
+              <circle cx="60" cy="60" r="16" fill="var(--color-white)" stroke="var(--color-ink)" stroke-width="5"/>
+              <circle cx="60" cy="60" r="7" fill="var(--color-blade)"/>
+            </svg>
+          </button>
+        </div>
+        <div class="specimen">
+          <p class="label">Gedrückt</p>
+          <button class="demo-button arcade pressed" type="button">
+            <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M28 3 9 27h13l-3 18 20-26H26z" fill="var(--color-text)"/>
+            </svg>
+            Arcade
+          </button>
+        </div>
+        <div class="specimen">
+          <p class="label">Nebenknopf</p>
+          <button class="demo-button secondary" type="button">Bestenliste</button>
+        </div>
+        <div class="specimen">
+          <p class="label">Gesperrt</p>
+          <button class="demo-button secondary" type="button" disabled aria-describedby="unlock">
+            <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="10" y="21" width="28" height="22" rx="5"/>
+              <path d="M16 21v-8a8 8 0 0 1 16 0v8"/>
+            </svg>
+            Eis
+          </button>
+          <p class="label" id="unlock">Ab 3.000 Gesamtpunkten</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="hud-title">
+      <h2 id="hud-title">Spielanzeige im Arcade-Modus</h2>
+      <div class="stage">
+        <div class="hud points"><span class="label">Punkte</span><strong class="display">128</strong></div>
+        <div class="hud frost">
+          <span>
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+              <path d="M13 3v20M4 8l18 10M4 18 22 8"/>
+            </svg>
+            Frost
+          </span>
+          <progress aria-label="Verbleibender Frost" max="5" value="3"></progress>
+        </div>
+        <div class="hud timer"><span class="label">Zeit</span><strong class="display">0:08</strong></div>
+        <svg class="stage-art" viewBox="0 0 560 245" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(165 36) rotate(-17 65 65)" stroke="var(--color-ink)" stroke-width="8">
+            <path fill="var(--color-danger)" d="M66 33c-27-23-61-4-60 30 1 36 25 65 51 58l9-3 9 3c26 7 50-22 51-58 1-34-33-53-60-30Z"/>
+            <path d="M66 34c-2-12 1-21 7-30"/>
+            <path fill="var(--color-success)" d="M71 23C79 2 97 0 111 4 105 22 91 29 71 23Z"/>
+            <path stroke="var(--color-shine)" d="M27 67c0-11 4-18 12-22"/>
+          </g>
+          <path d="M104 198c99-3 222-31 359-124-97 100-207 146-359 124Z" fill="var(--color-blade)" opacity=".55"/>
+          <path d="M104 198c105-5 232-38 359-124-105 91-229 132-359 124Z" fill="var(--color-white)"/>
+          <g fill="var(--juice-apfel)">
+            <path d="M310 106c7-21 14-29 22-24 8 6-1 16-22 24Z"/>
+            <path d="M328 122c17-17 31-20 35-12 5 10-10 14-35 12Z"/>
+            <circle cx="301" cy="93" r="5"/>
+          </g>
+          <text x="332" y="215" fill="var(--color-gold)" stroke="var(--color-ink)" stroke-width="6" paint-order="stroke" class="display">3er-Combo! +3</text>
+        </svg>
+      </div>
+    </section>
+
+    <section aria-labelledby="type-title">
+      <h2 id="type-title">Schriften</h2>
+      <p class="label">Lilita One für Logo, Knöpfe und Zahlen, Nunito für Text. Beide liegen lokal im Projekt.</p>
+      <div class="type-scale">
+        <div>
+          <h3>Lilita One · 400</h3>
+          <p class="display final-score">128</p>
+          <p class="label">Rundenergebnis · 96 px</p>
+        </div>
+        <div>
+          <h3>Nunito · 800</h3>
+          <p>Halte deine Hand vor die Kamera.</p>
+          <p class="label">Kamerabild zeigen</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="colors-title">
+      <h2 id="colors-title">Farbpalette</h2>
+      <ul class="swatches">
+        <li><span class="swatch" style="--swatch: var(--color-background)"></span>Ground · Dunkelbraun<code>#2A2016</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-surface)"></span>HUD-Braun<code>#463323</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-overlay)"></span>Kameraschleier<code>#2A2016CC</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-ink)"></span>Ink · Tinte<code>#2B1708</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-text)"></span>Cream · Creme<code>#FFF1CC</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-muted)"></span>Muted · Sand<code>#CDBB93</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-primary)"></span>Sun · Sonnengelb<code>#FFD23F</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-accent)"></span>Orange<code>#FF9A2E</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-success)"></span>Leaf · Blattgrün<code>#7ED957</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-danger)"></span>Tomato · Tomatenrot<code>#FF5A4A</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-blade)"></span>Blade · Klingentürkis<code>#6FE9FF</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-white)"></span>Weiß<code>#FFFFFF</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-shine)"></span>Knopfglanz<code>#FFFFFF99</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-gold)"></span>Gold<code>#FFC04D</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-frost)"></span>Frost · Eisblau<code>#A7EAFF</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-whirl)"></span>Wirbel · Lila<code>#CFABFF</code></li>
+        <li><span class="swatch" style="--swatch: var(--color-locked)"></span>Gesperrt · Graubraun<code>#645343</code></li>
+      </ul>
+      <h3>Saftfarben</h3>
+      <ul class="swatches">
+        <li><span class="swatch" style="--swatch: var(--juice-apfel)"></span><strong>Apfel</strong><code>#E5F8B5</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-orange)"></span><strong>Orange</strong><code>#FFAA48</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-tomate)"></span><strong>Tomate</strong><code>#FA5752</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-banane)"></span><strong>Banane</strong><code>#FFF0AD</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-karotte)"></span><strong>Karotte</strong><code>#FF843F</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-aubergine)"></span><strong>Aubergine</strong><code>#E6CEF9</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-wassermelone)"></span><strong>Wassermelone</strong><code>#FF607A</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-ananas)"></span><strong>Ananas</strong><code>#FFE06B</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-erdbeere)"></span><strong>Erdbeere</strong><code>#F94B68</code></li>
+        <li><span class="swatch" style="--swatch: var(--juice-kirsche)"></span><strong>Kirsche</strong><code>#C73357</code></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

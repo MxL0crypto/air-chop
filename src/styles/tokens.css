@@ -1,0 +1,98 @@
+﻿:root {
+  --color-background: #2A2016;
+  --color-surface: #463323;
+  --color-overlay: #2A2016CC;
+  --color-ink: #2B1708;
+  --color-primary: #FFD23F;
+  --color-accent: #FF9A2E;
+  --color-text: #FFF1CC;
+  --color-muted: #CDBB93;
+  --color-success: #7ED957;
+  --color-danger: #FF5A4A;
+  --color-gold: #FFC04D;
+  --color-frost: #A7EAFF;
+  --color-whirl: #CFABFF;
+  --color-locked: #645343;
+  --color-blade: #6FE9FF;
+  --color-white: #FFFFFF;
+  --color-shine: #FFFFFF99;
+
+  --juice-apfel: #E5F8B5;
+  --juice-orange: #FFAA48;
+  --juice-tomate: #FA5752;
+  --juice-banane: #FFF0AD;
+  --juice-karotte: #FF843F;
+  --juice-aubergine: #E6CEF9;
+  --juice-wassermelone: #FF607A;
+  --juice-ananas: #FFE06B;
+  --juice-erdbeere: #F94B68;
+  --juice-kirsche: #C73357;
+
+  --font-display: "Lilita One", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+
+  --weight-body: 800;
+  --weight-label: 800;
+  --weight-display: 400;
+
+  --size-small: 24px;
+  --size-body: 30px;
+  --size-button: 40px;
+  --size-button-large: 54px;
+  --size-score-final: 96px;
+  --size-heading: 40px;
+  --size-score: 54px;
+  --size-urgent: 64px;
+  --size-title: 156px;
+
+  --leading-body: 1.3;
+  --leading-display: 1;
+
+  --stroke-ui: 6px;
+  --stroke-logo: 16px;
+  --stroke-icon: 4px;
+  --stroke-sprite: 8px;
+  --stroke-detail: 5px;
+
+  --radius-button: 34px;
+  --radius-button-large: 40px;
+  --radius-panel: 34px;
+  --radius-pill: 999px;
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 30px;
+  --space-4: 80px;
+
+  --shadow-button-depth: 8px;
+  --shadow-panel-depth: 8px;
+  --shadow-button: 0 var(--shadow-button-depth) 0 var(--color-ink);
+  --shadow-panel: 0 var(--shadow-panel-depth) 0 var(--color-ink);
+
+  --shadow-active: 0 0 0 6px var(--color-white), 0 0 40px 10px #FFD23FBF, 0 14px 0 6px var(--color-ink);
+  --shadow-logo: 0 10px 0 var(--color-ink);
+  --hover-scale: 1.06;
+  --shine-width: 70px;
+  --shine-height: 12px;
+  --shine-radius: 8px;
+
+  --offset-press: 4px;
+
+  --target-height: 100px;
+  --target-height-large: 200px;
+  --target-height-secondary: 140px;
+  --target-gap: var(--space-3);
+  --target-ring: 112px;
+  --target-ring-stroke: 10px;
+
+  --duration-press: 90ms;
+  --duration-interface: 220ms;
+  --duration-score: 240ms;
+  --duration-message: 900ms;
+  --duration-dwell: 1000ms;
+  --duration-trail: 150ms;
+
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+  --ease-linear: linear;
+}
