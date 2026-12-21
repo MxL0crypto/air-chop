@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="schein">
+      <stop offset=".58" stop-color="#40CCFF" stop-opacity=".25"/>
+      <stop offset=".84" stop-color="#40CCFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#40CCFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="haelfte">
+      <rect x="128" width="128" height="256"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#haelfte)">
+    <circle cx="128" cy="128" r="122" fill="url(#schein)"/>
+    <circle cx="128" cy="128" r="103" fill="none" stroke="#CBF8FF" stroke-width="6"/>
+    <path d="M100 83 70 48l19-16 31 25 4-28 18-14 14 23-10 34 31-23 13 15-26 35Z" fill="#A7EAFF" stroke="#2B1708" stroke-width="8"/>
+    <path d="M131 33l10-9-5 37Zm-51 15 9-9 23 30Z" fill="#FFF"/>
+    <path d="M128 79c-18 0-26-14-49-9-34 7-45 44-31 85 10 29 32 56 55 54 11-1 16-6 25-6s14 5 25 6c23 2 45-25 55-54 14-41 3-78-31-85-23-5-31 9-49 9Z" fill="#36BAF3" stroke="#2B1708" stroke-width="8"/>
+    <path d="M59 170q34 24 68 15 54-5 82-52c-6 39-36 79-61 71q-20-10-40 0-24 6-49-34Z" fill="#1880D9"/>
+    <path d="M61 114q4-21 25-27" fill="none" stroke="#FFF" opacity=".8" stroke-width="12"/>
+    <path d="M36 164l-15-21 13-27 15 26Zm177-51-9-19 12-23 12 21Z" fill="#CBF8FF" stroke="#185990" stroke-width="5"/>
+    <path d="M36 154l-9-12 8-16Zm178-49-5-11 7-14Z" fill="#65D9FF"/>
+    <g transform="translate(256 0) scale(-1 1)">
+      <path d="M128 88C98 78 68 104 69 136c1 31 21 55 59 58Z" fill="#E9FDFF" stroke="#2B1708" stroke-width="5"/>
+      <path d="M128 97 99 104 80 135 94 166 128 185 112 143Z" fill="#A7EAFF"/>
+      <path d="M81 135l31 8-13-39Zm13 31 18-23 16 42Z" fill="#67DBFF"/>
+      <path d="M118 131c-14 4-18 20-8 22 8 2 11-9 8-22Z" fill="#2561A0" stroke="#2B1708" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

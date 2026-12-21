@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="schein">
+      <stop offset=".58" stop-color="#FFB017" stop-opacity=".25"/>
+      <stop offset=".84" stop-color="#FFB017" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFB017" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="url(#schein)"/>
+  <circle cx="128" cy="128" r="103" fill="none" stroke="#FFF7A2" stroke-width="6"/>
+  <path d="M124 66q-5-23 13-43 7-6 14 2-13 18-12 40Z" fill="#A86034" stroke="#2B1708" stroke-width="8"/>
+  <path d="M131 55Q116 18 73 32q12 33 58 23Z" fill="#FFD23F" stroke="#2B1708" stroke-width="8"/>
+  <path d="M128 54C90 54 94 91 73 112c-16 16-23 32-23 49 0 38 35 55 78 55s78-17 78-55c0-17-7-33-23-49-21-21-17-58-55-58Z" fill="#FFD23F" stroke="#2B1708" stroke-width="8"/>
+  <path d="M59 180q33 28 88 12 45-13 45-60c9 12 14 34 4 52-12 22-43 28-68 28-33 0-58-9-69-32Z" fill="#F99519"/>
+  <path d="M104 95q6-23 24-23M70 145l7-10" fill="none" stroke="#FFF" opacity=".8" stroke-width="12"/>
+  <path d="M194 29q3 27 25 30-22 4-25 30-4-26-26-30 22-3 26-30ZM46 79q2 17 17 19-15 2-17 19-3-17-17-19 14-2 17-19Zm152 100q3 18 17 21-14 3-17 21-3-18-17-21 14-3 17-21Z" fill="#FFF" stroke="#E78012" stroke-width="5"/>
+  <g transform="translate(128 145)">
+    <path d="M0-47 15-17 48-12 24 11 30 44 0 28-30 44-24 11-48-12-15-17Z" fill="#FFF8B8" stroke="#8D4109" stroke-width="8"/>
+    <path d="M-21-6l12-2 8-18" fill="none" stroke="#FFF" stroke-width="8"/>
+  </g>
+</svg>

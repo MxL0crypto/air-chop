@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <filter id="weich" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+  <g fill="#FFF" filter="url(#weich)" opacity=".74">
+    <path d="M49 103c-3-37 28-39 41-49 29-25 53 5 75-1 24-6 42 13 38 38-3 23 24 30 13 57-7 17-28 10-29 37-2 30-34 22-53 18-26-6-30 20-57 6-16-9-3-31-25-37-29-8-29-35-14-48q13-9 11-21Z"/>
+    <circle cx="45" cy="57" r="12"/>
+    <circle cx="209" cy="197" r="10"/>
+    <circle cx="143" cy="28" r="6"/>
+  </g>
+</svg>

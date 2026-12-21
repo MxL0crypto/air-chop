@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="bruch">
+      <path d="M127 20L131 78 110 112 143 129 114 163 135 183 122 210 128 250H0V20Z"/>
+    </clipPath>
+    <clipPath id="kugel">
+      <circle cx="122" cy="139" r="98"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#bruch)">
+    <circle cx="122" cy="139" r="98" fill="#FF5A4A" stroke="#2B1708" stroke-width="8"/>
+    <circle cx="122" cy="139" r="87" fill="#11111A"/>
+    <path d="M45 144a78 78 0 0 1 152-26c-11 47-50 71-97 61-24-5-42-17-55-35Z" fill="#292B39"/>
+    <path d="M62 112q9-22 33-32" fill="none" stroke="#FFF" stroke-width="14" opacity=".8"/>
+    <circle cx="57" cy="131" r="5" fill="#FFF" opacity=".8"/>
+    <g clip-path="url(#kugel)" fill="none">
+      <path d="M127 20L131 78 110 112 143 129 114 163 135 183 122 210 128 250" stroke="#FF5A25" stroke-width="34"/>
+      <path d="M127 20L131 78 110 112 143 129 114 163 135 183 122 210 128 250" stroke="#FFD23F" stroke-width="17"/>
+      <path d="M127 20L131 78 110 112 143 129 114 163 135 183 122 210 128 250" stroke="#2B1708" stroke-width="6"/>
+    </g>
+  </g>
+  <path d="M76 32l11-12 16 15-22 8Zm-57 50 8-25 16 9Z" fill="#414352" stroke="#2B1708" stroke-width="6"/>
+  <path d="M30 197l22 10-13 18Z" fill="#FF5A4A" stroke="#2B1708" stroke-width="5"/>
+</svg>

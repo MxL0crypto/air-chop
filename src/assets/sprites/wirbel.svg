@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="schein">
+      <stop offset=".58" stop-color="#AF60FF" stop-opacity=".25"/>
+      <stop offset=".84" stop-color="#AF60FF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#AF60FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="url(#schein)"/>
+  <circle cx="128" cy="128" r="103" fill="none" stroke="#EACFFF" stroke-width="6"/>
+  <path d="M130 76q-1-26-21-38-11-3-11 10 16 10 17 28Z" fill="#A86034" stroke="#2B1708" stroke-width="8"/>
+  <path d="M125 63q12-43 62-30-13 43-62 30Z" fill="#CFABFF" stroke="#2B1708" stroke-width="8"/>
+  <path d="M128 67c57-11 88 26 81 76-6 42-45 76-81 76s-75-34-81-76c-7-50 24-87 81-76Z" fill="#A563E9" stroke="#2B1708" stroke-width="8"/>
+  <path d="M61 168c42 36 131 15 143-51 9 51-38 98-76 98-24 0-51-18-67-47Z" fill="#7338BC"/>
+  <path d="M65 111q6-20 26-25" stroke="#FFF" stroke-width="12" opacity=".72" fill="none"/>
+  <path d="M198 82c57 0 46 58-8 94 32-33 53-75 8-94ZM56 192c-53 0-47-51 6-87-33 37-41 71-6 87Z" fill="#FFF" stroke="#8240CC" stroke-width="4"/>
+  <circle cx="221" cy="170" r="8" fill="#F6E2FF"/>
+  <circle cx="39" cy="99" r="6" fill="#F6E2FF"/>
+  <g transform="translate(128 140) rotate(-17)" fill="none">
+    <path d="M-11 47C-57 39-66-25-22-45 16-63 56-34 51 4 47 38 1 46-18 25-37 4-20-24 2-20 21-17 23 5 7 8" stroke="#462071" stroke-width="24"/>
+    <path d="M-11 47C-57 39-66-25-22-45 16-63 56-34 51 4 47 38 1 46-18 25-37 4-20-24 2-20 21-17 23 5 7 8" stroke="#FFF" stroke-width="13"/>
+  </g>
+</svg>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Obst &amp; Gemüse – Air Chop</title>
+  <title>Spielgrafiken – Air Chop</title>
   <link rel="stylesheet" href="../src/styles/fonts.css">
   <link rel="stylesheet" href="../src/styles/tokens.css">
   <style>
@@ -16,7 +16,7 @@
       font: var(--weight-body) 1rem/1.35 var(--font-body);
     }
 
-    main { max-width: 1440px; margin-inline: auto; padding: 28px clamp(12px, 2.4vw, 36px) 36px; }
+    main { max-width: 1440px; margin-inline: auto; padding: 20px clamp(12px, 2.4vw, 36px) 36px; }
 
     header {
       display: flex;
@@ -24,7 +24,7 @@
       align-items: end;
       justify-content: space-between;
       gap: var(--space-2);
-      margin: 0 6px 24px;
+      margin: 0 6px 16px;
     }
 
     h1, h2 {
@@ -112,19 +112,221 @@
     .halves img:first-child { transform: translateX(calc(-1 * var(--offset))); }
     .halves img:last-child { transform: translateX(var(--offset)); }
     main:has(#join:checked) .halves { --offset: 0%; }
+
+    h1 span { color: var(--color-primary); }
+
+    .specials {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 10px;
+    }
+
+    .specials .specimen {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      row-gap: 8px;
+    }
+
+    .specials h3 { grid-column: 1 / -1; color: var(--tint); font-size: 1.15rem; }
+    .specials .whole, .specials .halves { width: min(91%, 160px); margin-block: 0; }
+
+    .effects {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-block: 16px;
+    }
+
+    .effects .tray { margin: 0; padding-block: 8px; }
+    .effects aside { display: grid; gap: 12px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: 0; border-top: 1px solid var(--divider); }
+    th { color: var(--label); font-size: clamp(.8rem, 1.25vw, 1rem); }
+    thead th { padding-block: 8px; border: 0; }
+    tr > th:first-child { width: 19%; text-align: left; }
+    td img { display: block; width: min(100%, 80px); height: auto; margin: auto; }
+    .apple img { filter: url(#apfel); }
+    .orange img { filter: url(#orange); }
+    .berry img { filter: url(#erdbeere); }
+
+    .symbols, .hits, .distance {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      margin-top: 6px;
+      border-top: 1px solid var(--divider);
+      padding-block: 8px 2px;
+    }
+
+    figure { margin: 0; text-align: center; color: var(--label); }
+    figure img { display: block; margin-inline: auto; }
+    figcaption { margin-top: 4px; font-size: clamp(.8rem, 1.25vw, 1rem); }
+    .symbols figure { width: 16.66%; }
+    .symbols img { width: min(90%, 48px); }
+    .hits img { width: clamp(68px, 6vw, 84px); }
+    .distance { margin-top: 4px; }
+    .distance img { width: min(10%, 64px); }
+
+    @media (min-width: 901px) {
+      .test { display: flex; align-items: center; gap: 16px; }
+      .test h2 { max-width: 10em; font-size: 1.25rem; }
+      .distance { flex: 1; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--divider); }
+    }
+
+    @media (max-width: 900px) {
+      .specials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .specials .specimen:nth-child(odd) { border-inline-start: 0; }
+      .effects { grid-template-columns: 1fr; }
+      .effects aside { grid-template-columns: 1fr 1.6fr; }
+    }
+
+    @media (max-width: 640px) {
+      .effects aside { grid-template-columns: 1fr; }
+      .symbols { flex-wrap: wrap; row-gap: 12px; }
+      .symbols figure { width: 33.33%; }
+      tr > th:first-child { width: 24%; }
+    }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>Obst &amp; Gemüse</h1>
+      <h1>Air <span>Chop</span> · Spielgrafiken</h1>
       <label class="join-control">
         <input id="join" type="checkbox">
         Hälften zusammenschieben
       </label>
     </header>
+    <section class="tray" aria-labelledby="special-title">
+      <h2 id="special-title">Bombe &amp; Power-ups</h2>
+      <ul class="specimens specials" role="list">
+        <li class="specimen" style="--tint: var(--color-danger)">
+          <h3>Bombe</h3>
+          <img class="whole" src="../src/assets/sprites/bombe.svg" alt="Ganz" width="256" height="256">
+          <div class="halves" role="img" aria-label="Zersplittert">
+            <img src="../src/assets/sprites/bombe-links.svg" alt="" width="256" height="256">
+            <img src="../src/assets/sprites/bombe-rechts.svg" alt="" width="256" height="256">
+          </div>
+        </li>
+        <li class="specimen" style="--tint: var(--color-frost)">
+          <h3>Frost</h3>
+          <img class="whole" src="../src/assets/sprites/frost.svg" alt="Ganz" width="256" height="256">
+          <div class="halves" role="img" aria-label="Geschnitten">
+            <img src="../src/assets/sprites/frost-links.svg" alt="" width="256" height="256">
+            <img src="../src/assets/sprites/frost-rechts.svg" alt="" width="256" height="256">
+          </div>
+        </li>
+        <li class="specimen" style="--tint: var(--color-gold)">
+          <h3>Gold</h3>
+          <img class="whole" src="../src/assets/sprites/gold.svg" alt="Ganz" width="256" height="256">
+          <div class="halves" role="img" aria-label="Geschnitten">
+            <img src="../src/assets/sprites/gold-links.svg" alt="" width="256" height="256">
+            <img src="../src/assets/sprites/gold-rechts.svg" alt="" width="256" height="256">
+          </div>
+        </li>
+        <li class="specimen" style="--tint: var(--color-whirl)">
+          <h3>Wirbel</h3>
+          <img class="whole" src="../src/assets/sprites/wirbel.svg" alt="Ganz" width="256" height="256">
+          <div class="halves" role="img" aria-label="Geschnitten">
+            <img src="../src/assets/sprites/wirbel-links.svg" alt="" width="256" height="256">
+            <img src="../src/assets/sprites/wirbel-rechts.svg" alt="" width="256" height="256">
+          </div>
+        </li>
+      </ul>
+    </section>
+    <div class="effects">
+      <section class="tray" aria-labelledby="juice-title">
+        <h2 id="juice-title">Saftspritzer &amp; Flecken</h2>
+        <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+          <defs>
+            <filter id="apfel" color-interpolation-filters="sRGB">
+              <feFlood style="flood-color: var(--juice-apfel)"/>
+              <feComposite in2="SourceAlpha" operator="in"/>
+            </filter>
+            <filter id="orange" color-interpolation-filters="sRGB">
+              <feFlood style="flood-color: var(--juice-orange)"/>
+              <feComposite in2="SourceAlpha" operator="in"/>
+            </filter>
+            <filter id="erdbeere" color-interpolation-filters="sRGB">
+              <feFlood style="flood-color: var(--juice-erdbeere)"/>
+              <feComposite in2="SourceAlpha" operator="in"/>
+            </filter>
+          </defs>
+        </svg>
+        <table aria-labelledby="juice-title">
+          <thead>
+            <tr>
+              <th scope="col">Saft</th>
+              <th scope="colgroup" colspan="3">Spritzer</th>
+              <th scope="colgroup" colspan="2">Flecken</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="apple">
+              <th scope="row">Apfel</th>
+              <td><img src="../src/assets/sprites/spritzer-1.svg" alt="Spritzer 1"></td>
+              <td><img src="../src/assets/sprites/spritzer-2.svg" alt="Spritzer 2"></td>
+              <td><img src="../src/assets/sprites/spritzer-3.svg" alt="Spritzer 3"></td>
+              <td><img src="../src/assets/sprites/fleck-1.svg" alt="Fleck 1"></td>
+              <td><img src="../src/assets/sprites/fleck-2.svg" alt="Fleck 2"></td>
+            </tr>
+            <tr class="orange">
+              <th scope="row">Orange</th>
+              <td><img src="../src/assets/sprites/spritzer-1.svg" alt="Spritzer 1"></td>
+              <td><img src="../src/assets/sprites/spritzer-2.svg" alt="Spritzer 2"></td>
+              <td><img src="../src/assets/sprites/spritzer-3.svg" alt="Spritzer 3"></td>
+              <td><img src="../src/assets/sprites/fleck-1.svg" alt="Fleck 1"></td>
+              <td><img src="../src/assets/sprites/fleck-2.svg" alt="Fleck 2"></td>
+            </tr>
+            <tr class="berry">
+              <th scope="row">Erdbeere</th>
+              <td><img src="../src/assets/sprites/spritzer-1.svg" alt="Spritzer 1"></td>
+              <td><img src="../src/assets/sprites/spritzer-2.svg" alt="Spritzer 2"></td>
+              <td><img src="../src/assets/sprites/spritzer-3.svg" alt="Spritzer 3"></td>
+              <td><img src="../src/assets/sprites/fleck-1.svg" alt="Fleck 1"></td>
+              <td><img src="../src/assets/sprites/fleck-2.svg" alt="Fleck 2"></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <aside>
+        <section class="tray" aria-labelledby="hits-title">
+          <h2 id="hits-title">Im Spiel</h2>
+          <div class="hits">
+            <figure><img src="../src/assets/sprites/explosion.svg" alt=""><figcaption>Bombe getroffen</figcaption></figure>
+            <figure><img src="../src/assets/sprites/kreuz.svg" alt=""><figcaption>Frucht verpasst</figcaption></figure>
+          </div>
+        </section>
+        <section class="tray" aria-labelledby="hud-title">
+          <h2 id="hud-title">Spielanzeige</h2>
+          <div class="symbols">
+            <figure><img src="../src/assets/sprites/hud/herz.svg" alt=""><figcaption>Leben</figcaption></figure>
+            <figure><img src="../src/assets/sprites/hud/herz-leer.svg" alt=""><figcaption>Verloren</figcaption></figure>
+            <figure><img src="../src/assets/sprites/hud/uhr.svg" alt=""><figcaption>Zeit</figcaption></figure>
+            <figure><img src="../src/assets/sprites/hud/frost-icon.svg" alt=""><figcaption>Frost</figcaption></figure>
+            <figure><img src="../src/assets/sprites/hud/gold-icon.svg" alt=""><figcaption>Gold</figcaption></figure>
+            <figure><img src="../src/assets/sprites/hud/wirbel-icon.svg" alt=""><figcaption>Wirbel</figcaption></figure>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <section class="tray test" aria-labelledby="distance-title">
+      <h2 id="distance-title">Siehst du die Bombe aus einem Meter Entfernung?</h2>
+      <div class="distance" role="img" aria-label="Die Bombe zwischen Obst und Gemüse">
+        <img src="../src/assets/sprites/apfel.svg" alt="">
+        <img src="../src/assets/sprites/ananas.svg" alt="">
+        <img src="../src/assets/sprites/aubergine.svg" alt="">
+        <img src="../src/assets/sprites/tomate.svg" alt="">
+        <img src="../src/assets/sprites/bombe.svg" alt="">
+        <img src="../src/assets/sprites/orange.svg" alt="">
+        <img src="../src/assets/sprites/wassermelone.svg" alt="">
+        <img src="../src/assets/sprites/kirsche.svg" alt="">
+        <img src="../src/assets/sprites/karotte.svg" alt="">
+        <img src="../src/assets/sprites/erdbeere.svg" alt="">
+      </div>
+    </section>
     <section class="tray tray--dark" aria-labelledby="dark-title">
-      <h2 id="dark-title">Dunkler Hintergrund</h2>
+      <h2 id="dark-title">Obst &amp; Gemüse · Dunkler Hintergrund</h2>
       <div class="scroll" tabindex="0" role="region" aria-labelledby="dark-title">
         <ul class="specimens" role="list">
           <li class="specimen">
@@ -211,7 +413,7 @@
       </div>
     </section>
     <section class="tray tray--light" aria-labelledby="light-title">
-      <h2 id="light-title">Heller Hintergrund</h2>
+      <h2 id="light-title">Obst &amp; Gemüse · Heller Hintergrund</h2>
       <div class="scroll" tabindex="0" role="region" aria-labelledby="light-title">
         <ul class="specimens" role="list">
           <li class="specimen">
