@@ -1,10 +1,12 @@
 # Fortschritt
 
-> Hier wird abgehakt, was fertig ist. Die KI hakt nach jedem Prompt selbst ab.
-> `CC` = Claude Code · `CX` = Codex · `CD` = Claude Design
+> Hier wird abgehakt, was fertig ist. Übersichtlicher geht es im **Dashboard**
+> (`dashboard/index.html`). Der Befehl `node dashboard/status.mjs <ID> review|approved`
+> hakt hier automatisch mit ab.
+> `CC` = Claude Code · `CX` = Codex · `CD` = Claude Design · `V` = Vorbereitung (machst du selbst)
 
 ## Phase 0 – Vorbereitung
-- [ ] GitHub-Account vorhanden (`docs/03-einrichtung.md`)
+- [ ] V-01 GitHub-Account bereit (`docs/03-einrichtung.md`)
 
 ## Phase 1 – Fundament
 - [x] CC-00 Projektstart

@@ -8,6 +8,14 @@ und **27 fertige Bau-Prompts** für Claude Code, Codex und Claude Design, plus 8
 
 ---
 
+## ✅ Abhak-Liste: Was kommt als Nächstes?
+
+**Doppelklick auf `dashboard/index.html`.** Dort siehst du den Fortschritt, den nächsten
+Schritt, kannst jeden Prompt mit einem Klick kopieren und Schritte abhaken.
+Abhaken geht am einfachsten so: Claude Code sagen „CC-03 ist abgehakt“.
+
+---
+
 ## 📁 Was liegt wo?
 
 | Datei / Ordner | Inhalt |
@@ -15,7 +23,8 @@ und **27 fertige Bau-Prompts** für Claude Code, Codex und Claude Design, plus 8
 | `docs/01-spielkonzept.md` | **Was** das Spiel ist – alle deine Entscheidungen |
 | `docs/02-technik.md` | **Wie** es gebaut wird (für die KI, zum Nachlesen) |
 | `docs/03-einrichtung.md` | Was du **einmal** einrichten musst (GitHub, Supabase, Tablet) |
-| `docs/04-checkliste.md` | Fortschritt zum Abhaken |
+| `dashboard/` | **Abhak-Dashboard** mit allen Schritten (`index.html` öffnen) |
+| `docs/04-checkliste.md` | Fortschritt als einfache Liste (wird automatisch mit abgehakt) |
 | `CLAUDE.md` | Regeln, die Claude Code automatisch liest |
 | `AGENTS.md` | Regeln, die Codex automatisch liest |
 | `prompts/claude-code/` | 19 Bau-Prompts + Hilfe-Prompts (Programmieren) |

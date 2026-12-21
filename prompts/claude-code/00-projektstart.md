@@ -18,8 +18,8 @@ Lies zuerst diese Dateien komplett: CLAUDE.md, docs/01-spielkonzept.md, docs/02-
 docs/03-einrichtung.md, docs/04-checkliste.md. Fasse mir danach in 5 Sätzen zusammen, was wir
 bauen, damit ich sehe, dass du es verstanden hast.
 
-Dann richte das Projekt ein, direkt in diesem Ordner (die Ordner docs/ und prompts/ und die
-Dateien CLAUDE.md und AGENTS.md bleiben, wie sie sind):
+Dann richte das Projekt ein, direkt in diesem Ordner (die Ordner docs/, prompts/ und
+dashboard/ und die Dateien CLAUDE.md und AGENTS.md bleiben, wie sie sind):
 
 1. Prüfe, dass Node.js, npm und Git installiert sind (Versionen anzeigen).
 2. Lege ein Vite-Projekt mit Vanilla JavaScript an (ohne TypeScript, ohne Framework).

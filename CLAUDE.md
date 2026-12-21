@@ -19,9 +19,16 @@ Vite + Vanilla JavaScript, Canvas 2D, Supabase-Bestenliste, GitHub Pages.
 ## Arbeitsweise
 - Pro Prompt nur das, was der Prompt verlangt. Andere Ideen als Vorschlag am Ende nennen.
 - Vollständig und sauber arbeiten, nichts halb fertig lassen.
+- Zu Beginn eines Prompts den Schritt starten: `node dashboard/status.mjs <ID> active`
+  (z. B. `CC-05`). Mit `node dashboard/status.mjs` ohne Angaben siehst du, was dran ist.
 - Nach jeder Aufgabe: `npm run build` und `npm test` müssen ohne Fehler laufen.
-- Dann `docs/04-checkliste.md` abhaken und einen Git-Commit vorschlagen (deutsche Commit-Nachricht).
-  Pushen nur, wenn Max zustimmt.
+- Dann den Schritt zur Abnahme geben: `node dashboard/status.mjs <ID> review`
+  (das hakt ihn auch in `docs/04-checkliste.md` ab) und einen Git-Commit vorschlagen
+  (deutsche Commit-Nachricht). Pushen nur, wenn Max zustimmt.
+- **Abnehmen tut nur Max.** Sagt er „<ID> ist abgehakt“ (oder „abgenommen“, „passt“),
+  führe `node dashboard/status.mjs <ID> approved` aus und sag ihm, was jetzt startklar ist.
+- Ändert sich eine Datei in `prompts/`, danach `node dashboard/build-plan.mjs` ausführen.
+- Den Ordner `dashboard/` nicht umbauen, außer Max verlangt es.
 - Alle Stellschrauben (Geschwindigkeiten, Schwellen, Wahrscheinlichkeiten) in `src/config.js`
   mit kurzem deutschem Kommentar.
 - Code-Kommentare und alle Texte im Spiel auf Deutsch. Variablen- und Funktionsnamen auf Englisch.
