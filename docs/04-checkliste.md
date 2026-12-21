@@ -6,11 +6,11 @@
 > `CC` = Claude Code · `CX` = Codex · `CD` = Claude Design · `V` = Vorbereitung (machst du selbst)
 
 ## Phase 0 – Vorbereitung
-- [ ] V-01 GitHub-Account bereit (`docs/03-einrichtung.md`)
+- [x] V-01 GitHub-Account bereit (`docs/03-einrichtung.md`)
 
 ## Phase 1 – Fundament
 - [x] CC-00 Projektstart
-- [ ] CC-01 GitHub & Online-Veröffentlichung
+- [x] CC-01 GitHub & Online-Veröffentlichung
 - [ ] CD-01 Look & Bildschirme entwerfen
 - [ ] CC-02 Kamera
 - [ ] CC-03 Hand-Tracking
