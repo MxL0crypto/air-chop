@@ -43,8 +43,8 @@ export const HAND = {
 // --- Klinge ---
 export const BLADE = {
   // Ab dieser Geschwindigkeit ist die Klinge "scharf", in Bildschirm-Diagonalen pro Sekunde.
-  // Schneiden geht zu schwer? Kleiner machen (z. B. 0.8). Schneidet man aus Versehen? Größer (z. B. 1.3).
-  sharpSpeed: 1.0,
+  // Schneiden geht zu schwer? Kleiner machen (z. B. 0.5). Schneidet man aus Versehen? Größer (z. B. 1.0).
+  sharpSpeed: 0.7,
   // Hysterese gegen Flackern: stumpf wird sie erst unter sharpSpeed × dullFactor.
   dullFactor: 0.7,
   // So lange bleibt die Spur sichtbar (Millisekunden).
