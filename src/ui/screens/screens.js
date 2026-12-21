@@ -4,7 +4,7 @@
 // Schlicht, werden in CC-11 schön gemacht. Alle Knöpfe sind Luft-Knöpfe.
 // =============================================================================
 
-import { CLASSIC, GAME } from '../../config.js';
+import { CLASSIC, GAME, TIMED } from '../../config.js';
 import { createHoverButton } from '../hoverButton.js';
 
 function el(tag, className, text) {
@@ -31,6 +31,7 @@ function createLives(total) {
     return svg;
   });
 
+  element.hidden = true; // erst zeigen, wenn ein Modus Leben meldet
   let shown;
   return {
     element,
@@ -42,6 +43,27 @@ function createLives(total) {
       if (left === undefined) return;
       element.setAttribute('aria-label', `${left} von ${total} Leben`);
       hearts.forEach((heart, i) => heart.classList.toggle('is-lost', i >= left));
+    },
+  };
+}
+
+// Restzeit oben rechts (statt der Leben), in den letzten Sekunden groß, rot und pulsierend.
+function createTimer() {
+  const element = el('p', 'screen-timer');
+  element.setAttribute('role', 'timer');
+  element.setAttribute('aria-label', 'Restzeit in Sekunden');
+  element.hidden = true;
+  let shown;
+  return {
+    element,
+    /** left: Restsekunden, undefined = Modus ohne Zeit */
+    show(left) {
+      const seconds = left === undefined ? undefined : Math.ceil(left);
+      if (seconds === shown) return;
+      shown = seconds;
+      element.hidden = seconds === undefined;
+      element.textContent = seconds ?? '';
+      element.classList.toggle('is-urgent', seconds > 0 && seconds <= TIMED.urgentSeconds);
     },
   };
 }
@@ -77,7 +99,8 @@ export function createScreens({ parent, game }) {
 
   const hud = el('p', 'screen-hud');
   const lives = createLives(CLASSIC.lives);
-  addScreen('playing', [], hud, lives.element);
+  const timer = createTimer();
+  addScreen('playing', [], hud, lives.element, timer.element);
 
   const pauseText = el('p', 'screen-text');
   const countdown = el('p', 'screen-countdown');
@@ -121,6 +144,7 @@ export function createScreens({ parent, game }) {
       const mode = game.getMode();
       hud.classList.toggle('screen-hud-score', Boolean(mode?.field));
       lives.show(state === 'playing' || state === 'paused' ? mode?.getLives?.() : undefined);
+      timer.show(state === 'playing' ? mode.getTimeLeft?.() : undefined);
       if (state === 'playing' && mode.field) {
         write(hud, `Punkte: ${mode.result().score}`);
       } else if (state === 'playing') {

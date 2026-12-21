@@ -86,6 +86,7 @@ export function createField({
       effects.drawCrosses(ctx, width, height);
       ctx.restore();
       effects.drawFlash(ctx, width, height); // Blitz wackelt nicht mit
+      effects.drawLabels(ctx, width, height); // über dem Blitz, damit man den Abzug sofort sieht
     },
     getFruits: () => fruits,
     getHalves: () => halves,

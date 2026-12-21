@@ -1,5 +1,5 @@
 // =============================================================================
-// Effekte: weißer Blitz, Wackeln und rotes X. Positionen in Bildschirmhöhen.
+// Effekte: weißer Blitz, Wackeln, rotes X und Punktabzug. Positionen in Bildschirmhöhen.
 // =============================================================================
 
 import { EFFECTS } from '../config.js';
@@ -8,6 +8,7 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
   let flash = 0; // Restzeit in Sekunden
   let shake = 0;
   let crosses = []; // { x, y, age }
+  let labels = []; // { x, y, text, age }
 
   return {
     /** Bombe: Blitz und Wackeln. */
@@ -18,11 +19,16 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
     cross(x, y) {
       crosses.push({ x, y, age: 0 });
     },
+    label(x, y, text) {
+      labels.push({ x, y, text, age: 0 });
+    },
     step(dt) {
       flash = Math.max(0, flash - dt);
       shake = Math.max(0, shake - dt);
       for (const cross of crosses) cross.age += dt;
       crosses = crosses.filter((cross) => cross.age < settings.crossSeconds);
+      for (const label of labels) label.age += dt;
+      labels = labels.filter((label) => label.age < settings.labelSeconds);
     },
     /** Versatz beim Wackeln, wird zum Ende hin kleiner. */
     shakeOffset() {
@@ -54,6 +60,28 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
       }
       ctx.restore();
     },
+    /** Steigt langsam auf, verblasst und bleibt immer ganz im Bild. */
+    drawLabels(ctx, width, height) {
+      const size = settings.labelSize * height;
+      ctx.save();
+      ctx.font = `800 ${size}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = size * 0.18;
+      ctx.strokeStyle = '#2B1708';
+      ctx.fillStyle = '#FF5A4A';
+      const base = ctx.globalAlpha;
+      for (const label of labels) {
+        const progress = label.age / settings.labelSeconds;
+        const x = Math.min(width - size, Math.max(size, label.x * height));
+        const y = Math.min(height - size, Math.max(size, (label.y - settings.labelRise * progress) * height));
+        ctx.globalAlpha = base * Math.min(1, 2 * (1 - progress));
+        ctx.strokeText(label.text, x, y);
+        ctx.fillText(label.text, x, y);
+      }
+      ctx.restore();
+    },
     drawFlash(ctx, width, height) {
       if (flash <= 0) return;
       ctx.save();
@@ -63,6 +91,7 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
       ctx.restore();
     },
     getCrosses: () => crosses,
+    getLabels: () => labels,
     isFlashing: () => flash > 0,
   };
 }

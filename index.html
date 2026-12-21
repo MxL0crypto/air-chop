@@ -193,6 +193,37 @@
       .screen-lives[hidden] {
         display: none;
       }
+      .screen-timer {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        margin: 0;
+        min-width: 2.4em;
+        padding: 0.2em 0.6em;
+        border-radius: 999px;
+        background: rgba(27, 27, 47, 0.8);
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .screen-timer[hidden] {
+        display: none;
+      }
+      .screen-timer.is-urgent {
+        font-size: clamp(3rem, 8vw, 4.5rem);
+        color: #ff5a4a;
+        animation: timer-pulse 1s ease-in-out infinite;
+      }
+      @keyframes timer-pulse {
+        50% {
+          transform: scale(1.12);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .screen-timer.is-urgent {
+          animation: none;
+        }
+      }
       .heart {
         width: clamp(2rem, 4.5vw, 3rem);
         height: clamp(2rem, 4.5vw, 3rem);

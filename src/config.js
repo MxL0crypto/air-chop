@@ -85,7 +85,7 @@ export const GAME = {
   handGraceMs: 300,
   // Länge des Countdowns nach einer Pause (Sekunden).
   countdownSeconds: 3,
-  // VORLÄUFIG: So lange dauert die leere Proberunde in Zeitmodus und Arcade (Sekunden).
+  // VORLÄUFIG: So lange dauert die leere Proberunde in Arcade (Sekunden).
   placeholderRoundSeconds: 15,
 };
 
@@ -167,6 +167,23 @@ export const CLASSIC = {
   endDelaySeconds: 1, // Pause nach dem letzten Leben, bevor der Endbildschirm kommt
 };
 
+// --- Zeitmodus ---
+export const TIMED = {
+  seconds: 60, // Länge einer Runde
+  bombPenalty: 10, // so viele Punkte kostet eine Bombe (nie unter 0)
+  urgentSeconds: 10, // ab so vielen Restsekunden ist die Zeit groß und rot
+  endDelaySeconds: 1, // nach Ablauf mindestens so lange warten (und bis alles runtergefallen ist)
+  // Dichtere Würfe als in Klassisch: diese Werte ersetzen die gleichnamigen aus SPAWN.
+  spawn: {
+    ...SPAWN,
+    firstDelay: 0.5,
+    rampSeconds: 50,
+    countMin: [1, 3],
+    countMax: [3, 5],
+    pauseSeconds: [2, 1.3],
+  },
+};
+
 // --- Effekte ---
 export const EFFECTS = {
   flashSeconds: 0.25, // weißer Blitz bei einer Bombe
@@ -175,4 +192,7 @@ export const EFFECTS = {
   shakeStrength: 0.02, // größter Ausschlag in Bildschirmhöhen
   crossSeconds: 0.9, // rotes X an der Stelle einer verpassten Frucht
   crossSize: 0.09, // Größe des X in Bildschirmhöhen
+  labelSeconds: 0.9, // Punktabzug ("-10") an der Stelle der Bombe
+  labelSize: 0.09, // Schriftgröße in Bildschirmhöhen
+  labelRise: 0.08, // so weit steigt die Schrift dabei nach oben (Bildschirmhöhen)
 };

@@ -13,6 +13,10 @@ export function createScore() {
       points += type.points;
       fruits++;
     },
+    /** Punktabzug, nie unter 0. */
+    penalize(amount) {
+      points = Math.max(0, points - amount);
+    },
     getPoints: () => points,
     getFruits: () => fruits,
   };

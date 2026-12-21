@@ -23,8 +23,8 @@ function playing(modes = { classic: createClassicMode }) {
 describe('game', () => {
   it('geht von loading über menu nach playing und gameover und zurück', () => {
     const onRoundEnd = vi.fn(() => 'Abrechnung');
-    // Zeitmodus unter der Kennung 'classic': endet noch nach fester Zeit.
-    const game = createGame({ modes: { classic: createTimedMode }, onRoundEnd });
+    // Arcade-Platzhalter unter der Kennung 'classic': endet noch nach fester Zeit.
+    const game = createGame({ modes: { classic: createArcadeMode }, onRoundEnd });
     game.startRound('classic'); // beim Laden noch nicht erlaubt
     expect(game.getState()).toBe('loading');
     game.finishLoading();
