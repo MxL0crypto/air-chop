@@ -4,7 +4,7 @@ import { createSpawner } from './spawner.js';
 import { createParticles } from './particles.js';
 import { createFruit, createHalves, segmentHitsFruit, stepBody } from './entities/fruit.js';
 import { FRUIT_TYPES } from './fruitTypes.js';
-import { PARTICLES, SPAWN } from '../config.js';
+import { BOMB, PARTICLES, SPAWN } from '../config.js';
 
 const type = (id) => FRUIT_TYPES.find((t) => t.id === id);
 const noSpawner = { update: () => [] };
@@ -71,6 +71,22 @@ describe('Früchte', () => {
       return sum;
     };
     expect(count(SPAWN.rampSeconds)).toBeGreaterThan(count(0) * 2);
+  });
+
+  it('mischt Bomben nur ein, wenn verlangt, anfangs nie einzeln, später öfter', () => {
+    const bombs = (options, skip = 0) => {
+      let seed = 1;
+      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const spawner = createSpawner({ random, ...options });
+      for (let t = 0; t < skip; t += 0.5) spawner.update(0.5, 1.5);
+      let sum = 0;
+      for (let i = 0; i < 3600; i++) sum += spawner.update(1 / 120, 1.5).filter((o) => o.isBomb).length;
+      return sum;
+    };
+    expect(bombs({})).toBe(0);
+    expect(bombs({ bombs: BOMB }, SPAWN.rampSeconds)).toBeGreaterThan(bombs({ bombs: BOMB }));
+    const first = createSpawner({ bombs: BOMB, random: () => 0 }).update(SPAWN.firstDelay, 1.5);
+    expect(first.map((o) => Boolean(o.isBomb))).toEqual([false]);
   });
 
   it('begrenzt die Partikel und räumt sie wieder weg', () => {

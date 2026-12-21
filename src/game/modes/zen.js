@@ -25,7 +25,7 @@ export function createZenMode() {
     onFruitMissed() {}, // Zen: Verpassen kostet nichts
     onBombCut() {},
     isOver: () => false,
-    result: () => ({ mode: 'zen', score, durationMs: Math.round(elapsed * 1000) }),
+    result: () => ({ mode: 'zen', score, fruits: 0, durationMs: Math.round(elapsed * 1000) }),
   };
   return mode;
 }

@@ -20,6 +20,7 @@ export function stepBody(body, dt) {
   body.x += body.vx * dt;
   body.y += body.vy * dt;
   body.angle += body.spin * dt;
+  if (body.age !== undefined) body.age += dt; // nur Bomben (fürs Pulsieren und Glimmen)
 }
 
 /** Trifft die Strecke from→to die (gedrehte, ovale) Frucht? */
@@ -27,12 +28,13 @@ export function segmentHitsFruit(from, to, fruit) {
   const cos = Math.cos(fruit.angle);
   const sin = Math.sin(fruit.angle);
   // In das System der Frucht drehen und stauchen: Das Oval wird zum Kreis mit Radius 1.
+  const hitScale = fruit.type.hitScale ?? FRUIT.hitScale;
   const local = (p) => {
     const dx = p.x - fruit.x;
     const dy = p.y - fruit.y;
     return {
-      x: (dx * cos + dy * sin) / ((fruit.type.width / 2) * FRUIT.hitScale),
-      y: (dy * cos - dx * sin) / ((fruit.type.height / 2) * FRUIT.hitScale),
+      x: (dx * cos + dy * sin) / ((fruit.type.width / 2) * hitScale),
+      y: (dy * cos - dx * sin) / ((fruit.type.height / 2) * hitScale),
     };
   };
   return segmentHitsCircle(local(from), local(to), { x: 0, y: 0 }, 1);

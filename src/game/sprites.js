@@ -1,9 +1,12 @@
 // =============================================================================
-// Grafiken für Früchte
+// Grafiken für Früchte und Bomben
 // Liegt in src/assets/sprites/ eine <name>.svg (bzw. -links / -rechts), wird sie
 // genommen, sonst ein Platzhalter gezeichnet. Jede SVG wird nur einmal pro
 // Größe in ein Bitmap umgewandelt.
 // =============================================================================
+
+import { BOMB } from '../config.js';
+import { drawBombShape } from './entities/bomb.js';
 
 const files = import.meta.glob('../assets/sprites/*.svg', { eager: true, query: '?url', import: 'default' });
 const RASTER = 256; // Zeichenfläche der SVGs (DESIGN.md)
@@ -109,7 +112,14 @@ export function drawFruit(ctx, body, unit, alpha) {
   ctx.save();
   ctx.translate(mix(body.prevX, body.x) * unit, mix(body.prevY, body.y) * unit);
   ctx.rotate(mix(body.prevAngle, body.angle));
+  if (body.isBomb) {
+    const pulse = 1 + BOMB.pulse * Math.sin(body.age * BOMB.pulsesPerSecond * Math.PI * 2);
+    ctx.scale(pulse, pulse);
+  }
   const suffix = side === 0 ? '' : side < 0 ? '-links' : '-rechts';
-  if (!drawSprite(ctx, body.type, suffix, unit)) drawPlaceholder(ctx, body.type, side, unit);
+  if (!drawSprite(ctx, body.type, suffix, unit)) {
+    if (body.isBomb) drawBombShape(ctx, (body.type.width * unit) / 2, body.age);
+    else drawPlaceholder(ctx, body.type, side, unit);
+  }
   ctx.restore();
 }

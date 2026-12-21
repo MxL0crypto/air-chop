@@ -22,6 +22,6 @@ export function createTimedMode() {
     onBombCut(bomb) {},
     // VORLÄUFIG: Proberunde endet nach fester Zeit.
     isOver: () => elapsed >= GAME.placeholderRoundSeconds,
-    result: () => ({ mode: 'timed', score, durationMs: Math.round(elapsed * 1000) }),
+    result: () => ({ mode: 'timed', score, fruits: 0, durationMs: Math.round(elapsed * 1000) }),
   };
 }

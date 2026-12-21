@@ -4,7 +4,7 @@
 // Schlicht, werden in CC-11 schön gemacht. Alle Knöpfe sind Luft-Knöpfe.
 // =============================================================================
 
-import { GAME } from '../../config.js';
+import { CLASSIC, GAME } from '../../config.js';
 import { createHoverButton } from '../hoverButton.js';
 
 function el(tag, className, text) {
@@ -12,6 +12,38 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+const HEART = 'M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.5 3c1.9 0 3.5 1 4.5 2.5C13 4 14.6 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z';
+
+// Leben oben rechts: volle Herzen, verlorene nur noch als dunkler Umriss.
+function createLives(total) {
+  const element = el('div', 'screen-lives');
+  element.setAttribute('role', 'img');
+  const hearts = Array.from({ length: total }, () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'heart');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', HEART);
+    svg.append(path);
+    element.append(svg);
+    return svg;
+  });
+
+  let shown;
+  return {
+    element,
+    /** left: verbleibende Leben, undefined = Modus ohne Leben */
+    show(left) {
+      if (left === shown) return;
+      shown = left;
+      element.hidden = left === undefined;
+      if (left === undefined) return;
+      element.setAttribute('aria-label', `${left} von ${total} Leben`);
+      hearts.forEach((heart, i) => heart.classList.toggle('is-lost', i >= left));
+    },
+  };
 }
 
 /**
@@ -44,19 +76,25 @@ export function createScreens({ parent, game }) {
   );
 
   const hud = el('p', 'screen-hud');
-  addScreen('playing', [], hud);
+  const lives = createLives(CLASSIC.lives);
+  addScreen('playing', [], hud, lives.element);
 
   const pauseText = el('p', 'screen-text');
   const countdown = el('p', 'screen-countdown');
   countdown.setAttribute('aria-live', 'assertive');
   addScreen('paused', [button('Menü', () => game.toMenu())], el('h2', 'screen-title', 'Pause'), pauseText, countdown);
 
-  const score = el('p', 'screen-text');
+  const endTitle = el('h2', 'screen-title');
+  const score = el('p', 'screen-final-score');
+  const record = el('p', 'screen-text');
+  const newRecord = el('p', 'screen-record', 'Neuer Rekord!');
   addScreen(
     'gameover',
     [button('Nochmal', () => game.retry()), button('Menü', () => game.toMenu())],
-    el('h2', 'screen-title', 'Runde vorbei'),
+    endTitle,
     score,
+    record,
+    newRecord,
   );
 
   let shown = null;
@@ -82,6 +120,7 @@ export function createScreens({ parent, game }) {
 
       const mode = game.getMode();
       hud.classList.toggle('screen-hud-score', Boolean(mode?.field));
+      lives.show(state === 'playing' || state === 'paused' ? mode?.getLives?.() : undefined);
       if (state === 'playing' && mode.field) {
         write(hud, `Punkte: ${mode.result().score}`);
       } else if (state === 'playing') {
@@ -92,7 +131,12 @@ export function createScreens({ parent, game }) {
         write(countdown, number === null ? '' : String(number));
         write(pauseText, number === null ? 'Hand zeigen zum Weiterspielen' : 'Gleich geht’s weiter');
       } else if (state === 'gameover') {
-        write(score, `${mode.name}: ${mode.result().score} Punkte`);
+        const summary = game.getSummary();
+        write(endTitle, mode.getLives ? 'Game Over' : 'Runde vorbei');
+        const points = mode.result().score;
+        write(score, `${points} ${points === 1 ? 'Punkt' : 'Punkte'}`);
+        write(record, summary ? `Rekord ${mode.name}: ${summary.highscore}` : '');
+        newRecord.hidden = !summary?.isRecord;
       }
 
       screens[state]?.buttons.forEach((b) => b.update(point, ms));

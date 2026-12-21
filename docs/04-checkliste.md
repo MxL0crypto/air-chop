@@ -20,8 +20,8 @@
 ## Phase 2 – Spielbar
 - [x] CC-05 Spielgerüst
 - [x] CC-06 Objekte, Würfe & Schneiden
-- [ ] CX-02 Obst- & Gemüse-Grafiken
-- [ ] CC-07 Modus Klassisch
+- [x] CX-02 Obst- & Gemüse-Grafiken
+- [x] CC-07 Modus Klassisch
 - [ ] CC-08 Zeitmodus
 - [ ] CX-03 Bombe, Power-ups & Effekte
 - [ ] CC-09 Arcade & Power-ups

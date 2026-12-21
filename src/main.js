@@ -14,6 +14,8 @@ import { createTimedMode } from './game/modes/timed.js';
 import { createArcadeMode } from './game/modes/arcade.js';
 import { createZenMode } from './game/modes/zen.js';
 import { createScreens } from './ui/screens/screens.js';
+import { createStorage } from './services/storage.js';
+import { recordRound } from './game/scoring.js';
 import { GAME } from './config.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -34,7 +36,8 @@ const bladeTest = params.get('test') === 'klinge' ? createBladeTest() : null;
 const zenTest = params.get('test') === 'zen';
 const modes = { classic: createClassicMode, timed: createTimedMode, arcade: createArcadeMode };
 if (zenTest) modes.zen = createZenMode;
-const game = createGame({ modes });
+const storage = createStorage();
+const game = createGame({ modes, onRoundEnd: (result) => recordRound(storage, result) });
 const screens = createScreens({ parent: screenRoot, game });
 
 // --- Hand-Erkennung laden (startet sofort, parallel zur Kamera) ---

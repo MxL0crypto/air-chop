@@ -12,10 +12,13 @@
 import { GAME } from '../config.js';
 
 /**
- * @param {{ modes: Record<string, () => object>, settings?: typeof GAME }} options
+ * @param {{ modes: Record<string, () => object>, settings?: typeof GAME,
+ *           onRoundEnd?: (result: object) => object }} options
  *        modes: je Kennung eine Funktion, die eine frische Runde des Modus baut
+ *        onRoundEnd: wird genau einmal je beendeter Runde gerufen (z. B. Rekord speichern)
  */
-export function createGame({ modes, settings = GAME }) {
+export function createGame({ modes, settings = GAME, onRoundEnd = () => null }) {
+  let summary = null; // was onRoundEnd zur letzten Runde zurückgab
   let state = 'loading';
   let mode = null;
   let modeId = null;
@@ -52,6 +55,7 @@ export function createGame({ modes, settings = GAME }) {
       mode.update(step * timeScale, step); // (Physik-Zeit, echte Zeit)
       if (mode.isOver()) {
         state = 'gameover';
+        summary = onRoundEnd(mode.result());
         return;
       }
     }
@@ -114,6 +118,7 @@ export function createGame({ modes, settings = GAME }) {
     },
     getState: () => state,
     getMode: () => mode,
+    getSummary: () => summary,
     /** 3, 2, 1 während des Countdowns, sonst null. */
     getCountdown: () =>
       state === 'paused' && countdownMs > 0

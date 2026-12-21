@@ -180,6 +180,46 @@
         font-size: clamp(1.6rem, 4vw, 2.4rem);
         font-weight: 800;
       }
+      .screen-lives {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        display: flex;
+        gap: 0.4rem;
+        padding: 0.5rem 0.8rem;
+        border-radius: 999px;
+        background: rgba(27, 27, 47, 0.8);
+      }
+      .screen-lives[hidden] {
+        display: none;
+      }
+      .heart {
+        width: clamp(2rem, 4.5vw, 3rem);
+        height: clamp(2rem, 4.5vw, 3rem);
+        fill: #ff5a4a;
+        stroke: #fff1cc;
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+      }
+      .heart.is-lost {
+        fill: transparent;
+        opacity: 0.45;
+      }
+      .screen-final-score {
+        margin: 0;
+        font-size: clamp(3rem, 12vh, 6rem);
+        font-weight: 800;
+        line-height: 1;
+      }
+      .screen-record {
+        margin: 0;
+        font-size: clamp(1.6rem, 5vh, 2.6rem);
+        font-weight: 800;
+        color: #ffd23f;
+      }
+      .screen-record[hidden] {
+        display: none;
+      }
       .screen-countdown {
         margin: 0;
         min-height: 1em;

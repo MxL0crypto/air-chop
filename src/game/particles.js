@@ -3,7 +3,7 @@
 // Zusammen höchstens PARTICLES.max; die ältesten fallen zuerst weg.
 // =============================================================================
 
-import { FRUIT, PARTICLES } from '../config.js';
+import { BOMB, FRUIT, PARTICLES } from '../config.js';
 
 export function createParticles({ settings = PARTICLES, random = Math.random } = {}) {
   let items = []; // Tropfen und Flecken, älteste zuerst
@@ -48,6 +48,27 @@ export function createParticles({ settings = PARTICLES, random = Math.random } =
       }
       items = items.filter((item) => item.age < item.life);
     },
+    /** Schwarze Splitter einer Bombe, mit hellem Rand (sichtbar auf dunklem Kamerabild). */
+    shatter(x, y) {
+      for (let i = 0; i < BOMB.shards; i++) {
+        const angle = random() * Math.PI * 2;
+        const speed = between(settings.dropSpeed) * 1.4;
+        items.push({
+          stain: false,
+          shard: true,
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          radius: between(settings.dropSize) * 2,
+          angle,
+          color: '#2B1708',
+          age: 0,
+          life: settings.dropSeconds,
+        });
+      }
+      if (items.length > settings.max) items.splice(0, items.length - settings.max);
+    },
     /** stains: true = nur Flecken (hinter den Früchten), false = nur Tropfen (davor). */
     draw(ctx, unit, stains) {
       ctx.save();
@@ -58,6 +79,22 @@ export function createParticles({ settings = PARTICLES, random = Math.random } =
         ctx.globalAlpha = base * fade * (stains ? settings.stainOpacity : 1);
         ctx.fillStyle = item.color;
         ctx.beginPath();
+        if (item.shard) {
+          // Splitter: spitzes Dreieck, das beim Fliegen trudelt
+          const turn = item.angle + item.age * 8;
+          [1.4, 0.8, 0.8].forEach((size, i) => {
+            const corner = turn + (i * Math.PI * 2) / 3;
+            const x = (item.x + Math.cos(corner) * item.radius * size) * unit;
+            const y = (item.y + Math.sin(corner) * item.radius * size) * unit;
+            ctx[i === 0 ? 'moveTo' : 'lineTo'](x, y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.5, unit * 0.003);
+          ctx.strokeStyle = '#FFF1CC';
+          ctx.stroke();
+          continue;
+        }
         for (const [ox, oy, radius] of stains ? item.blobs : [[0, 0, item.radius]]) {
           const x = (item.x + ox) * unit;
           const y = (item.y + oy) * unit;

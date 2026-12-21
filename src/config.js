@@ -85,7 +85,7 @@ export const GAME = {
   handGraceMs: 300,
   // Länge des Countdowns nach einer Pause (Sekunden).
   countdownSeconds: 3,
-  // VORLÄUFIG: So lange dauert die leere Proberunde, bis die Modi Inhalt bekommen (Sekunden).
+  // VORLÄUFIG: So lange dauert die leere Proberunde in Zeitmodus und Arcade (Sekunden).
   placeholderRoundSeconds: 15,
 };
 
@@ -144,4 +144,35 @@ export const PARTICLES = {
   dropSeconds: 0.8, // Lebensdauer eines Tropfens
   stainSeconds: 1.4, // so lange verblasst der Fleck
   stainOpacity: 0.45,
+};
+
+// --- Bomben ---
+export const BOMB = {
+  size: 0.15, // Durchmesser in Bildschirmhöhen
+  hitScale: 1.05, // Trefferfläche; kleiner als bei Früchten, damit knapp vorbei auch vorbei ist
+  pulse: 0.06, // Pulsieren: so viel größer/kleiner (0.06 = 6 %)
+  pulsesPerSecond: 1.6,
+  // Jeweils [am Anfang, bei voller Schwierigkeit] (rampSeconds in SPAWN):
+  chance: [0.12, 0.35], // Wahrscheinlichkeit je Objekt, dass es eine Bombe ist
+  maxPerWave: [1, 2], // höchstens so viele Bomben pro Welle
+  // Das erste Objekt einer Welle ist am Anfang nie eine Bombe; ab diesem Schwierigkeits-Anteil
+  // (0–1) kann auch eine einzelne Bombe kommen.
+  aloneFromLevel: 0.3,
+  shards: 22, // schwarze Splitter beim Zerplatzen
+};
+
+// --- Modus Klassisch ---
+export const CLASSIC = {
+  lives: 3,
+  endDelaySeconds: 1, // Pause nach dem letzten Leben, bevor der Endbildschirm kommt
+};
+
+// --- Effekte ---
+export const EFFECTS = {
+  flashSeconds: 0.25, // weißer Blitz bei einer Bombe
+  flashOpacity: 0.9,
+  shakeSeconds: 0.45, // Wackeln bei einer Bombe
+  shakeStrength: 0.02, // größter Ausschlag in Bildschirmhöhen
+  crossSeconds: 0.9, // rotes X an der Stelle einer verpassten Frucht
+  crossSize: 0.09, // Größe des X in Bildschirmhöhen
 };

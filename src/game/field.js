@@ -1,22 +1,36 @@
 // =============================================================================
-// Das Spielfeld einer Runde: Früchte, Hälften und Saft.
-// Ein Modus benutzt es und erfährt über onCut / onMissed, was passiert.
+// Das Spielfeld einer Runde: Früchte, Bomben, Hälften, Saft und Effekte.
+// Ein Modus benutzt es und erfährt über onCut / onMissed / onBombCut, was passiert.
 // Gerechnet wird in Bildschirmhöhen, nur Klinge und Zeichnen kennen Pixel.
 // =============================================================================
 
 import { createSpawner } from './spawner.js';
 import { createParticles } from './particles.js';
+import { createEffects } from './effects.js';
 import { createHalves, segmentHitsFruit, stepBody } from './entities/fruit.js';
 import { drawFruit } from './sprites.js';
 
-export function createField({ onCut, onMissed, spawner = createSpawner(), particles = createParticles() }) {
-  let fruits = [];
+export function createField({
+  onCut,
+  onMissed,
+  onBombCut = () => {},
+  spawner = createSpawner(),
+  particles = createParticles(),
+  effects = createEffects(),
+}) {
+  let fruits = []; // alles, was fliegt und geschnitten werden kann (auch Bomben)
+  let stopped = false; // Runde entschieden: nichts Neues, nichts mehr schneiden
   let halves = [];
   let aspect = 4 / 3; // Breite / Höhe
 
   const fallen = (body) => body.vy > 0 && body.y - Math.max(body.type.width, body.type.height) / 2 > 1;
 
   return {
+    effects,
+    /** Runde entschieden: Was in der Luft ist, fliegt noch aus, zählt aber nicht mehr. */
+    stop() {
+      stopped = true;
+    },
     resize(width, height) {
       aspect = width / height;
     },
@@ -24,14 +38,16 @@ export function createField({ onCut, onMissed, spawner = createSpawner(), partic
       fruits.push(fruit);
     },
     step(dt) {
-      fruits.push(...spawner.update(dt, aspect));
+      if (!stopped) fruits.push(...spawner.update(dt, aspect));
       for (const body of fruits) stepBody(body, dt);
       for (const body of halves) stepBody(body, dt);
       particles.step(dt);
+      effects.step(dt);
       halves = halves.filter((body) => !fallen(body));
       const missed = fruits.filter(fallen);
       fruits = fruits.filter((body) => !fallen(body));
-      missed.forEach(onMissed);
+      // Verpasste Bomben sind egal. stopped wird je Frucht neu geprüft.
+      for (const body of missed) if (!stopped && !body.isBomb) onMissed(body);
     },
     /**
      * Neue Segmente der scharfen Klinge (in Pixeln) gegen alle Früchte prüfen.
@@ -42,7 +58,13 @@ export function createField({ onCut, onMissed, spawner = createSpawner(), partic
         const from = { x: segment.from.x / height, y: segment.from.y / height };
         const to = { x: segment.to.x / height, y: segment.to.y / height };
         fruits = fruits.filter((fruit) => {
-          if (!segmentHitsFruit(from, to, fruit)) return true;
+          if (stopped || !segmentHitsFruit(from, to, fruit)) return true;
+          if (fruit.isBomb) {
+            particles.shatter(fruit.x, fruit.y);
+            effects.blast();
+            onBombCut(fruit);
+            return false;
+          }
           const direction = { x: to.x - from.x, y: to.y - from.y };
           const length = Math.hypot(direction.x, direction.y) || 1;
           halves.push(...createHalves(fruit, direction));
@@ -53,10 +75,17 @@ export function createField({ onCut, onMissed, spawner = createSpawner(), partic
       }
     },
     draw(ctx, height, alpha) {
+      const width = aspect * height;
+      const shake = effects.shakeOffset();
+      ctx.save();
+      ctx.translate(shake.x * height, shake.y * height);
       particles.draw(ctx, height, true);
       for (const body of halves) drawFruit(ctx, body, height, alpha);
       for (const body of fruits) drawFruit(ctx, body, height, alpha);
       particles.draw(ctx, height, false);
+      effects.drawCrosses(ctx, width, height);
+      ctx.restore();
+      effects.drawFlash(ctx, width, height); // Blitz wackelt nicht mit
     },
     getFruits: () => fruits,
     getHalves: () => halves,

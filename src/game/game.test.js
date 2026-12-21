@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createGame } from './game.js';
 import { createClassicMode } from './modes/classic.js';
 import { createTimedMode } from './modes/timed.js';
@@ -22,7 +22,9 @@ function playing(modes = { classic: createClassicMode }) {
 
 describe('game', () => {
   it('geht von loading über menu nach playing und gameover und zurück', () => {
-    const game = createGame({ modes: { classic: createClassicMode } });
+    const onRoundEnd = vi.fn(() => 'Abrechnung');
+    // Zeitmodus unter der Kennung 'classic': endet noch nach fester Zeit.
+    const game = createGame({ modes: { classic: createTimedMode }, onRoundEnd });
     game.startRound('classic'); // beim Laden noch nicht erlaubt
     expect(game.getState()).toBe('loading');
     game.finishLoading();
@@ -33,6 +35,9 @@ describe('game', () => {
     expect(game.getState()).toBe('playing');
     run(game, GAME.placeholderRoundSeconds + 0.1);
     expect(game.getState()).toBe('gameover');
+    run(game, 1);
+    expect(onRoundEnd).toHaveBeenCalledTimes(1);
+    expect(game.getSummary()).toBe('Abrechnung');
     game.retry();
     expect(game.getState()).toBe('playing');
     expect(game.getMode().result().durationMs).toBe(0);
@@ -102,7 +107,7 @@ describe('game', () => {
       expect(mode[name]).toBeTypeOf('function');
     }
     mode.start();
-    expect(mode.result()).toEqual({ mode: mode.id, score: 0, durationMs: 0 });
+    expect(mode.result()).toEqual({ mode: mode.id, score: 0, fruits: 0, durationMs: 0 });
     expect(mode.isOver()).toBe(false);
   });
 });
