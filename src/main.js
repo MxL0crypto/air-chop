@@ -1,17 +1,23 @@
-// Einstiegspunkt von Air Chop.
-// Im Moment: Kamera starten, Hand erkennen und den Zeigefinger als Klinge zeigen.
-// Mit ?test=klinge gibt es zusätzlich Zielscheiben zum Ausprobieren.
-// Das eigentliche Spiel kommt in den nächsten Schritten dazu.
+// Einstiegspunkt von Air Chop: verbindet Kamera, Hand-Erkennung, Spiel und Bildschirme.
+// Mit ?test=klinge gibt es statt des Spiels die Zielscheiben zum Ausprobieren.
+// Mit ?debug werden Handpunkte und Messwerte angezeigt.
 
 import { createCamera } from './camera/camera.js';
 import { createHandTracker } from './tracking/handTracker.js';
 import { createHandView } from './tracking/handView.js';
 import { createBlade, drawBlade } from './game/blade.js';
 import { createBladeTest } from './game/bladeTest.js';
+import { createGame, startLoop } from './game/game.js';
+import { createClassicMode } from './game/modes/classic.js';
+import { createTimedMode } from './game/modes/timed.js';
+import { createArcadeMode } from './game/modes/arcade.js';
+import { createScreens } from './ui/screens/screens.js';
+import { GAME } from './config.js';
 
 const canvas = document.getElementById('game-canvas');
 const overlay = document.getElementById('overlay');
 const loading = document.getElementById('loading');
+const screenRoot = document.getElementById('screens');
 const ctx = canvas.getContext('2d');
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
@@ -23,22 +29,30 @@ const tracker = createHandTracker({ video: camera.video });
 const handView = createHandView({ video: camera.video, tracker, debug });
 const blade = createBlade();
 const bladeTest = params.get('test') === 'klinge' ? createBladeTest() : null;
+const game = createGame({
+  modes: { classic: createClassicMode, timed: createTimedMode, arcade: createArcadeMode },
+});
+const screens = createScreens({ parent: screenRoot, game });
 
 // --- Hand-Erkennung laden (startet sofort, parallel zur Kamera) ---
 let modelState = 'loading'; // loading | ready | error
 
 function updateScreens() {
   const state = camera.getState();
-  overlay.hidden = state === 'running' || state === 'paused';
+  const cameraOn = state === 'running' || state === 'paused';
+  overlay.hidden = cameraOn;
+  screenRoot.hidden = !cameraOn || bladeTest !== null;
   // Ladebildschirm: erst zeigen, wenn die Kamera läuft (vorher gibt es den Start-Bildschirm).
   loading.hidden = !(state === 'running' && modelState !== 'ready');
   loading.textContent =
     modelState === 'error'
       ? 'Die Hand-Erkennung konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.'
       : 'Hand-Erkennung wird geladen …';
+  if (state === 'running' && modelState === 'ready') game.finishLoading();
 }
 
 camera.onStateChange(updateScreens);
+updateScreens();
 
 tracker
   .load()
@@ -52,6 +66,13 @@ tracker
   })
   .finally(updateScreens);
 
+// --- Automatische Pause ---
+const portrait = window.matchMedia('(orientation: portrait)');
+// Im Hintergrund läuft die Spielschleife nicht, darum hier sofort pausieren.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) game.pause();
+});
+
 // --- Zeichenfläche ---
 // Canvas an die Fenstergröße anpassen (scharf auf Retina-Bildschirmen, höchstens 2-fach).
 function resizeCanvas() {
@@ -63,24 +84,29 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-// Zeichnen läuft mit der Bildwiederholrate des Geräts, unabhängig von der Erkennung.
-function frame() {
+// Läuft mit der Bildwiederholrate des Geräts, unabhängig von der Erkennung.
+startLoop((seconds, now) => {
   const ratio = canvas.width / window.innerWidth;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0); // ab hier in CSS-Pixeln zeichnen
   const width = window.innerWidth;
   const height = window.innerHeight;
   ctx.clearRect(0, 0, width, height);
 
-  const now = performance.now();
   const sample = handView.update(width, height);
   const { segments } = blade.update(sample, now, Math.hypot(width, height));
+  const handPresent = sample.point !== null && now - sample.time <= GAME.handStaleMs;
+  const blocked = document.hidden || portrait.matches || camera.getState() !== 'running';
 
-  if (bladeTest && camera.getState() === 'running') {
-    bladeTest.hit(segments, width, height, now);
-    bladeTest.draw(ctx, width, height, now, blade);
+  if (bladeTest) {
+    if (camera.getState() === 'running') {
+      bladeTest.hit(segments, width, height, now);
+      bladeTest.draw(ctx, width, height, now, blade);
+    }
+  } else {
+    // game.update liefert später das "alpha" zum weichen Zeichnen der Objekte (CC-06).
+    game.update(seconds, { handPresent, blocked });
+    screens.update(handPresent && !blocked ? sample.point : null, seconds * 1000);
   }
   drawBlade(ctx, blade, now);
   handView.drawDebug(ctx, blade.getSpeed()); // zuletzt, damit die Messpunkte oben liegen
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
+});

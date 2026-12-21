@@ -15,10 +15,10 @@
 - [x] CC-02 Kamera
 - [x] CC-03 Hand-Tracking
 - [x] CC-04 Die Klinge
-- [ ] CX-01 Styleguide (DESIGN.md)
+- [x] CX-01 Styleguide (DESIGN.md)
 
 ## Phase 2 – Spielbar
-- [ ] CC-05 Spielgerüst
+- [x] CC-05 Spielgerüst
 - [ ] CC-06 Objekte, Würfe & Schneiden
 - [ ] CX-02 Obst- & Gemüse-Grafiken
 - [ ] CC-07 Modus Klassisch

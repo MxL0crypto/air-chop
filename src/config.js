@@ -63,5 +63,31 @@ export const BLADE_TEST = {
   flashMs: 350, // so lange leuchtet eine getroffene Scheibe
 };
 
+// --- Spielablauf ---
+export const GAME = {
+  // Fester Zeitschritt der Physik in Sekunden (1/120 = 120 Schritte pro Sekunde).
+  physicsStep: 1 / 120,
+  // Längstes Bild, das nachgerechnet wird (Sekunden). Verhindert Sprünge nach einem Ruckler.
+  maxFrameSeconds: 0.25,
+  // So lange darf die Hand weg sein, bevor das Spiel pausiert (ms).
+  handLostPauseMs: 2000,
+  // Ist die letzte Messung älter, gilt die Hand als weg (z. B. Kamera hängt) (ms).
+  handStaleMs: 500,
+  // So kurze Aussetzer der Erkennung brechen den Countdown nicht ab (ms).
+  handGraceMs: 300,
+  // Länge des Countdowns nach einer Pause (Sekunden).
+  countdownSeconds: 3,
+  // VORLÄUFIG: So lange dauert die leere Proberunde, bis die Modi Inhalt bekommen (Sekunden).
+  placeholderRoundSeconds: 15,
+};
+
+// --- Luft-Knöpfe ---
+export const HOVER = {
+  // So lange muss der Finger über einem Knopf bleiben, bis er klickt (ms).
+  dwellMs: 1000,
+  // So kurze Aussetzer der Hand-Erkennung setzen den Ring nicht zurück (ms).
+  graceMs: 200,
+};
+
 // Spielversion (wird später z. B. mit Bestenlisten-Einträgen mitgeschickt).
 export const GAME_VERSION = '0.1.0';
