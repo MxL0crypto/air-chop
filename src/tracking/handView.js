@@ -2,12 +2,10 @@
 // Hand-Anzeige
 // -----------------------------------------------------------------------------
 // Rechnet die Hand-Daten auf Bildschirm-Pixel um, glättet die Zeigefingerspitze
-// und zeichnet sie. Zeichnen läuft mit 60 FPS und ist unabhängig davon, wie oft
-// die Erkennung ein neues Ergebnis liefert.
+// und gibt sie an die Klinge weiter (die zeichnet, siehe game/blade.js).
 //
-//  - normal:   ein großer leuchtender Punkt an der geglätteten Fingerspitze
 //  - ?debug:   alle 21 Punkte + Linien, Fingerspitze roh (rot) und geglättet (grün),
-//              Messwerte (FPS, Erkennungen pro Sekunde, GPU/CPU, Sicherheit)
+//              Messwerte (FPS, Erkennungen pro Sekunde, GPU/CPU, Sicherheit, Klingen-Tempo)
 // =============================================================================
 
 import { HAND } from '../config.js';
@@ -64,17 +62,6 @@ export function createHandView({ video, tracker, debug }) {
     smoothed = filter.filter(rawTip, hand.timestamp / 1000);
   }
 
-  function drawGlow(ctx, p, radius) {
-    const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius * 2.2);
-    gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    gradient.addColorStop(0.35, 'rgba(255, 224, 102, 0.9)');
-    gradient.addColorStop(1, 'rgba(255, 210, 63, 0)');
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, radius * 2.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   function dot(ctx, p, radius, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -82,7 +69,7 @@ export function createHandView({ video, tracker, debug }) {
     ctx.fill();
   }
 
-  function drawDebug(ctx) {
+  function drawDebug(ctx, bladeSpeed) {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -103,6 +90,7 @@ export function createHandView({ video, tracker, debug }) {
       `Rechner: ${stats.delegate ?? '–'}`,
       `Sicherheit: ${stats.score ? Math.round(stats.score * 100) + ' %' : '–'}`,
       `Hand: ${smoothed ? 'erkannt' : 'nicht erkannt'}`,
+      `Klingen-Tempo: ${bladeSpeed.toFixed(2)}`,
       'Rot = roh, Grün = geglättet',
     ];
     ctx.font = '600 16px monospace';
@@ -115,12 +103,19 @@ export function createHandView({ video, tracker, debug }) {
 
   return {
     /**
-     * Einmal pro Bild aufrufen. ctx muss in CSS-Pixeln zeichnen (Skalierung vorher setzen).
-     * @param {CanvasRenderingContext2D} ctx
+     * Einmal pro Bild aufrufen.
      * @param {number} width   Breite in CSS-Pixeln
      * @param {number} height  Höhe in CSS-Pixeln
+     * @returns {{ point: { x: number, y: number } | null, time: number }}
+     *          geglättete Fingerspitze (null = keine Hand) und Zeit der Messung in ms
      */
-    draw(ctx, width, height) {
+    update(width, height) {
+      update(width, height);
+      return { point: smoothed, time: seenTimestamp };
+    },
+    /** Nur mit ?debug: Handpunkte und Messwerte. ctx muss in CSS-Pixeln zeichnen. */
+    drawDebug(ctx, bladeSpeed) {
+      if (!debug) return;
       frameCount++;
       const now = performance.now();
       if (now - fpsSince >= 1000) {
@@ -128,10 +123,7 @@ export function createHandView({ video, tracker, debug }) {
         frameCount = 0;
         fpsSince = now;
       }
-
-      update(width, height);
-      if (smoothed) drawGlow(ctx, smoothed, 22);
-      if (debug) drawDebug(ctx); // zuletzt, damit die Messpunkte über dem Leuchten liegen
+      drawDebug(ctx, bladeSpeed);
     },
   };
 }

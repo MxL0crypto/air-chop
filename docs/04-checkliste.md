@@ -14,7 +14,7 @@
 - [x] CD-01 Look & Bildschirme entwerfen
 - [x] CC-02 Kamera
 - [x] CC-03 Hand-Tracking
-- [ ] CC-04 Die Klinge
+- [x] CC-04 Die Klinge
 - [ ] CX-01 Styleguide (DESIGN.md)
 
 ## Phase 2 – Spielbar

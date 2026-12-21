@@ -40,5 +40,28 @@ export const HAND = {
   },
 };
 
+// --- Klinge ---
+export const BLADE = {
+  // Ab dieser Geschwindigkeit ist die Klinge "scharf", in Bildschirm-Diagonalen pro Sekunde.
+  // Schneiden geht zu schwer? Kleiner machen (z. B. 0.8). Schneidet man aus Versehen? Größer (z. B. 1.3).
+  sharpSpeed: 1.0,
+  // Hysterese gegen Flackern: stumpf wird sie erst unter sharpSpeed × dullFactor.
+  dullFactor: 0.7,
+  // So lange bleibt die Spur sichtbar (Millisekunden).
+  trailMs: 150,
+  // Zeitraum, über den die Geschwindigkeit gemessen wird. Größer = ruhiger, aber träger.
+  speedWindowMs: 60,
+  // Kommt so lange keine neue Messung, verschwindet die Klinge (ms).
+  maxGapMs: 300,
+  // Breite der Klinge an der Spitze in Pixeln.
+  width: 18,
+};
+
+// --- Testseite (?test=klinge) ---
+export const BLADE_TEST = {
+  targetRadius: 0.09, // Größe der Zielscheiben, Anteil der Bildschirmhöhe
+  flashMs: 350, // so lange leuchtet eine getroffene Scheibe
+};
+
 // Spielversion (wird später z. B. mit Bestenlisten-Einträgen mitgeschickt).
 export const GAME_VERSION = '0.1.0';
