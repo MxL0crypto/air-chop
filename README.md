@@ -7,6 +7,13 @@ verlässt es nie.
 
 Gebaut mit Vite und Vanilla JavaScript (Canvas 2D). Mehr dazu in `docs/`.
 
+## Spielen
+
+**<https://mxl0crypto.github.io/air-chop/>**
+
+Die Seite wird bei jedem Push auf `main` automatisch neu veröffentlicht (GitHub Actions
+und GitHub Pages). Sie läuft über HTTPS, deshalb funktioniert die Kamera auch auf dem Tablet.
+
 ## Starten (am PC)
 
 Einmalig die Pakete installieren:
