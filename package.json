@@ -5,12 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "predev": "node scripts/copy-mediapipe-wasm.mjs",
     "build": "vite build",
+    "prebuild": "node scripts/copy-mediapipe-wasm.mjs",
     "preview": "vite preview",
     "test": "vitest run"
   },
   "devDependencies": {
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0"
   }
 }

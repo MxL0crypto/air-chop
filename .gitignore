@@ -15,3 +15,7 @@ Thumbs.db
 
 # Werkzeug-Zwischenspeicher
 .impeccable/
+
+# Kopie der MediaPipe-WASM-Dateien (entsteht automatisch vor dev/build, siehe scripts/)
+public/mediapipe/wasm/*
+!public/mediapipe/wasm/.gitkeep

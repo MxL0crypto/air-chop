@@ -93,6 +93,21 @@
       .camera-button:disabled {
         opacity: 0.5;
       }
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 1.5rem;
+        text-align: center;
+        background: rgba(27, 27, 47, 0.85);
+        font-size: clamp(1.4rem, 4vw, 2.2rem);
+      }
+      #loading[hidden] {
+        display: none;
+      }
       /* Hochkant-Hinweis: nur sichtbar, wenn das Gerät hochkant steht. */
       .rotate-hint {
         display: none;
@@ -128,6 +143,9 @@
       <h1>Air Chop</h1>
       <!-- Start- und Fehler-Bildschirm der Kamera (baut src/camera/camera.js hier ein) -->
     </div>
+
+    <!-- Ladebildschirm der Hand-Erkennung (steuert src/main.js) -->
+    <div id="loading" hidden></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
