@@ -1,16 +1,30 @@
 // =============================================================================
-// VORLÄUFIGE Bildschirme: Menü, Spiel-Anzeige, Pause, Rundenende
+// Bildschirme: Hauptmenü, Spiel-Anzeige (HUD), Pause, Rundenende
 // -----------------------------------------------------------------------------
-// Schlicht, werden in CC-11 schön gemacht. Alle Knöpfe sind Luft-Knöpfe.
+// Aufbau und Klassennamen nach design-vorschau/HINWEISE.md, Aussehen in
+// src/styles/ (beides von Codex). Alle Knöpfe sind Luft-Knöpfe.
 // =============================================================================
 
-import { CLASSIC, TIMED } from '../../config.js';
+import { CLASSIC, TIMED, UI } from '../../config.js';
 import { createHoverButton } from '../hoverButton.js';
+import { BRAND_MELON, BRAND_ORANGE, MENU_STREAK, fromMarkup, icon } from '../art.js';
+import { TEXTS } from '../texte.js';
 import frostIcon from '../../assets/sprites/hud/frost-icon.svg';
 import goldIcon from '../../assets/sprites/hud/gold-icon.svg';
 import whirlIcon from '../../assets/sprites/hud/wirbel-icon.svg';
+import clockIcon from '../../assets/sprites/hud/uhr.svg';
 
 const POWERUP_ICONS = { frost: frostIcon, gold: goldIcon, wirbel: whirlIcon };
+const MENU_MODES = [
+  { id: 'classic', icon: 'classic' },
+  { id: 'timed', icon: 'clock' },
+  { id: 'arcade', icon: 'flash' },
+];
+const MENU_EXTRAS = [
+  { id: 'leaderboard', icon: 'cup' },
+  { id: 'blades', icon: 'blade' },
+  { id: 'achievements', icon: 'star' },
+];
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -19,23 +33,101 @@ function el(tag, className, text) {
   return node;
 }
 
-const HEART = 'M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.5 3c1.9 0 3.5 1 4.5 2.5C13 4 14.6 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z';
+// textContent nur bei Änderung setzen (spart Arbeit für den Browser).
+function write(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
 
+function createImage(src, alt) {
+  const image = el('img');
+  image.src = src;
+  image.alt = alt;
+  return image;
+}
+
+// HUD-Karte mit kleiner Beschriftung oben und großer Zahl darunter.
+function createCard(className, label, image) {
+  const element = el('p', className);
+  const caption = el('span', 'hud-label');
+  if (image) caption.append(createImage(image, ''));
+  caption.append(label);
+  const value = el('span');
+  element.append(caption, value);
+  return { element, value };
+}
+
+// --- Hauptmenü --------------------------------------------------------------
+function createMenu({ game, storage, onShowCamera }) {
+  const element = el('section', 'screen screen-menu');
+
+  const logo = el('h1', 'logo', 'Air ');
+  logo.append(el('span', '', 'Chop'));
+  const brand = el('div', 'menu-brand');
+  brand.append(fromMarkup(BRAND_ORANGE), logo, fromMarkup(BRAND_MELON));
+
+  const records = {};
+  const modeButtons = MENU_MODES.map((mode) => {
+    records[mode.id] = el('small', 'mode-record');
+    return createHoverButton({
+      label: TEXTS.modes[mode.id],
+      icon: mode.icon,
+      className: `mode-button mode-${mode.id}`,
+      extra: [records[mode.id]],
+      onClick: () => game.startRound(mode.id),
+    });
+  });
+
+  // Noch nicht gebaut: Der Knopf sagt kurz "Kommt bald".
+  const soon = (id, iconId) => {
+    const button = createHoverButton({
+      label: TEXTS.menu[id],
+      icon: iconId,
+      onClick: () => button.notice(TEXTS.menu.comingSoon),
+    });
+    return button;
+  };
+  const extraButtons = MENU_EXTRAS.map((extra) => soon(extra.id, extra.icon));
+  const tutorial = soon('tutorial', 'play');
+
+  const cameraSwitch = createHoverButton({
+    label: TEXTS.menu.showCamera,
+    className: 'camera-switch',
+    extra: [el('span', 'switch-track')],
+    onClick: () => {
+      const show = !storage.get().settings.showCamera;
+      storage.update((data) => {
+        data.settings.showCamera = show;
+      });
+      cameraSwitch.element.setAttribute('aria-checked', String(show));
+      onShowCamera(show);
+    },
+  });
+  cameraSwitch.element.setAttribute('role', 'switch');
+  cameraSwitch.element.setAttribute('aria-checked', String(storage.get().settings.showCamera));
+
+  const grid = el('div', 'menu-grid');
+  grid.append(...[...modeButtons, ...extraButtons].map((button) => button.element));
+  const foot = el('div', 'menu-foot');
+  foot.append(tutorial.element, fromMarkup(MENU_STREAK), cameraSwitch.element);
+  element.append(brand, grid, foot);
+
+  return {
+    element,
+    buttons: [...modeButtons, ...extraButtons, tutorial, cameraSwitch],
+    enter() {
+      const { highscores } = storage.get();
+      for (const [id, record] of Object.entries(records)) record.textContent = TEXTS.menu.record(highscores[id]);
+    },
+  };
+}
+
+// --- Spiel-Anzeige -----------------------------------------------------------
 // Leben oben rechts: volle Herzen, verlorene nur noch als dunkler Umriss.
 function createLives(total) {
   const element = el('div', 'screen-lives');
   element.setAttribute('role', 'img');
-  const hearts = Array.from({ length: total }, () => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('class', 'heart');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', HEART);
-    svg.append(path);
-    element.append(svg);
-    return svg;
-  });
-
+  const hearts = Array.from({ length: total }, () => icon('life', 'heart'));
+  element.append(...hearts);
   element.hidden = true; // erst zeigen, wenn ein Modus Leben meldet
   let shown;
   return {
@@ -46,7 +138,7 @@ function createLives(total) {
       shown = left;
       element.hidden = left === undefined;
       if (left === undefined) return;
-      element.setAttribute('aria-label', `${left} von ${total} Leben`);
+      element.setAttribute('aria-label', TEXTS.hud.lives(left, total));
       hearts.forEach((heart, i) => heart.classList.toggle('is-lost', i >= left));
     },
   };
@@ -54,9 +146,9 @@ function createLives(total) {
 
 // Restzeit oben rechts (statt der Leben), in den letzten Sekunden groß, rot und pulsierend.
 function createTimer() {
-  const element = el('p', 'screen-timer');
+  const { element, value } = createCard('screen-timer', TEXTS.hud.time, clockIcon);
   element.setAttribute('role', 'timer');
-  element.setAttribute('aria-label', 'Restzeit in Sekunden');
+  element.setAttribute('aria-label', TEXTS.hud.timeLeft);
   element.hidden = true;
   let shown;
   return {
@@ -67,7 +159,7 @@ function createTimer() {
       if (seconds === shown) return;
       shown = seconds;
       element.hidden = seconds === undefined;
-      element.textContent = seconds ?? '';
+      write(value, String(seconds ?? ''));
       element.classList.toggle('is-urgent', seconds > 0 && seconds <= TIMED.urgentSeconds);
     },
   };
@@ -79,15 +171,12 @@ function createPowerupHud() {
   const frame = el('div', 'screen-frame');
   frame.setAttribute('aria-hidden', 'true');
   const items = {};
-  for (const [id, icon] of Object.entries(POWERUP_ICONS)) {
+  for (const [id, image] of Object.entries(POWERUP_ICONS)) {
     const item = el('div', `screen-powerup screen-powerup-${id}`);
-    const image = el('img');
-    image.src = icon;
-    image.alt = id;
     const bar = el('div', 'screen-powerup-bar');
     const fill = el('div', 'screen-powerup-fill');
     bar.append(fill);
-    item.append(image, bar);
+    item.append(createImage(image, TEXTS.powerups[id]), bar);
     item.hidden = true;
     element.append(item);
     items[id] = { item, fill };
@@ -99,7 +188,7 @@ function createPowerupHud() {
     frame,
     /** active: Liste aus mode.getPowerups(), leer = nichts anzeigen */
     show(active) {
-      for (const { id, fraction } of active) items[id].fill.style.transform = `scaleX(${fraction})`;
+      for (const { id, fraction } of active) items[id].fill.style.setProperty('--progress', fraction);
       const ids = active.map(({ id }) => id).join();
       if (ids === shown) return;
       shown = ids;
@@ -112,65 +201,135 @@ function createPowerupHud() {
   };
 }
 
-/**
- * @param {{ parent: HTMLElement, game: ReturnType<typeof import('../../game/game.js').createGame> }} options
- */
-export function createScreens({ parent, game }) {
-  const screens = {};
-
-  function addScreen(state, buttons, ...content) {
-    const element = el('section', `screen screen-${state}`);
-    const row = el('div', 'air-buttons');
-    row.append(...buttons.map((button) => button.element));
-    element.append(...content, row);
-    element.hidden = true;
-    parent.append(element);
-    screens[state] = { element, buttons };
-  }
-
-  const button = (label, onClick) => createHoverButton({ label, onClick });
-
-  addScreen(
-    'menu',
-    [
-      button('Klassisch', () => game.startRound('classic')),
-      button('Zeitmodus', () => game.startRound('timed')),
-      button('Arcade', () => game.startRound('arcade')),
-    ],
-    el('h1', 'screen-title', 'Air Chop'),
-    el('p', 'screen-text', 'Halte deinen Zeigefinger über einen Knopf.'),
-  );
-
-  const hud = el('p', 'screen-hud screen-hud-score');
+function createHud() {
+  const element = el('section', 'screen screen-playing');
+  const score = createCard('screen-hud screen-hud-score', TEXTS.hud.score);
   const lives = createLives(CLASSIC.lives);
   const timer = createTimer();
   const powerups = createPowerupHud();
-  addScreen('playing', [], powerups.frame, hud, lives.element, timer.element, powerups.element);
+  const hint = el('p', 'pause-hint', TEXTS.hud.pauseHint);
+  element.append(powerups.frame, score.element, lives.element, timer.element, powerups.element, hint);
 
-  const pauseText = el('p', 'screen-text');
+  let points = 0;
+  let playingMs = 0;
+
+  return {
+    element,
+    buttons: [],
+    enter() {
+      points = 0;
+      playingMs = 0;
+      score.element.classList.remove('is-scoring');
+      // Die Spielanzeige weich einblenden (die anderen Bildschirme macht das CSS).
+      if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        element.animate?.([{ opacity: 0 }, { opacity: 1 }], UI.transitionMs);
+      }
+    },
+    update(mode, ms) {
+      playingMs += ms;
+      hint.hidden = playingMs > UI.pauseHintMs;
+      lives.show(mode.getLives?.());
+      timer.show(mode.getTimeLeft?.());
+      const active = mode.getPowerups?.() ?? [];
+      powerups.show(active);
+      score.element.classList.toggle('is-gold', active.some(({ id }) => id === 'gold'));
+
+      const next = mode.result().score;
+      if (next > points) {
+        // Punkte-Hüpfer neu starten (Klasse weg, Browser kurz nachrechnen lassen, wieder dran).
+        score.element.classList.remove('is-scoring');
+        void score.element.offsetWidth;
+        score.element.classList.add('is-scoring');
+      }
+      points = next;
+      write(score.value, String(next));
+    },
+  };
+}
+
+// --- Pause --------------------------------------------------------------------
+function createPause({ game }) {
+  const element = el('section', 'screen screen-paused');
+  const text = el('p', 'screen-text');
   const countdown = el('p', 'screen-countdown');
   countdown.setAttribute('aria-live', 'assertive');
-  addScreen('paused', [button('Menü', () => game.toMenu())], el('h2', 'screen-title', 'Pause'), pauseText, countdown);
+  const menu = createHoverButton({ label: TEXTS.menu.back, icon: 'back', onClick: () => game.toMenu() });
+  const row = el('div', 'air-buttons');
+  row.append(menu.element);
+  element.append(icon('hand', 'icon prompt-art'), el('h2', 'screen-title', TEXTS.pause.title), text, countdown, row);
 
-  const endTitle = el('h2', 'screen-title');
+  return {
+    element,
+    buttons: [menu],
+    update() {
+      const number = game.getCountdown();
+      // Ohne Zahl ein unsichtbares Leerzeichen: So behält der Countdown seinen Platz, und der
+      // Menü-Knopf rutscht nicht unter dem Finger weg, sobald die Hand erscheint.
+      write(countdown, number === null ? '\u00a0' : String(number));
+      write(text, number === null ? TEXTS.pause.showHand : TEXTS.pause.resuming);
+    },
+  };
+}
+
+// --- Rundenende ----------------------------------------------------------------
+function createGameOver({ game }) {
+  const element = el('section', 'screen screen-gameover');
+  const title = el('h2', 'screen-title');
   const score = el('p', 'screen-final-score');
+  const newRecord = el('p', 'screen-record');
+  newRecord.append(icon('cup'), TEXTS.gameover.newRecord);
   const record = el('p', 'screen-text');
-  const newRecord = el('p', 'screen-record', 'Neuer Rekord!');
-  addScreen(
-    'gameover',
-    [button('Nochmal', () => game.retry()), button('Menü', () => game.toMenu())],
-    endTitle,
-    score,
-    record,
-    newRecord,
-  );
+  // Plätze für später: neue Erfolge und die Namenseingabe (CC-13).
+  const achievements = el('p', 'new-achievement');
+  achievements.hidden = true;
+  const scoreForm = el('div', 'score-form');
+  scoreForm.hidden = true;
+
+  const retry = createHoverButton({
+    label: TEXTS.gameover.retry,
+    icon: 'retry',
+    className: 'is-primary',
+    onClick: () => game.retry(),
+  });
+  const menu = createHoverButton({ label: TEXTS.menu.back, icon: 'back', onClick: () => game.toMenu() });
+  const row = el('div', 'air-buttons');
+  row.append(retry.element, menu.element);
+  element.append(title, score, newRecord, record, achievements, scoreForm, row);
+
+  return {
+    element,
+    buttons: [retry, menu],
+    enter() {
+      const mode = game.getMode();
+      const summary = game.getSummary();
+      title.textContent = mode.getLives ? TEXTS.gameover.titleLives : TEXTS.gameover.titleTime;
+      score.textContent = TEXTS.gameover.score(mode.result().score);
+      newRecord.hidden = !summary?.isRecord;
+      record.hidden = !summary || summary.isRecord;
+      if (summary) record.textContent = TEXTS.gameover.record(mode.name, summary.highscore);
+    },
+  };
+}
+
+/**
+ * @param {{ parent: HTMLElement,
+ *           game: ReturnType<typeof import('../../game/game.js').createGame>,
+ *           storage: ReturnType<typeof import('../../services/storage.js').createStorage>,
+ *           onShowCamera: (show: boolean) => void }} options
+ */
+export function createScreens({ parent, game, storage, onShowCamera }) {
+  const screens = {
+    menu: createMenu({ game, storage, onShowCamera }),
+    playing: createHud(),
+    paused: createPause({ game }),
+    gameover: createGameOver({ game }),
+  };
+  for (const screen of Object.values(screens)) {
+    screen.element.hidden = true;
+    parent.append(screen.element);
+  }
 
   let shown = null;
-
-  // textContent nur bei Änderung setzen (spart Arbeit für den Browser).
-  const write = (node, text) => {
-    if (node.textContent !== text) node.textContent = text;
-  };
 
   return {
     /**
@@ -180,34 +339,16 @@ export function createScreens({ parent, game }) {
      */
     update(point, ms) {
       const state = game.getState();
+      const screen = screens[state];
       if (state !== shown) {
-        for (const [name, screen] of Object.entries(screens)) screen.element.hidden = name !== state;
-        screens[state]?.buttons.forEach((b) => b.reset());
+        for (const [name, other] of Object.entries(screens)) other.element.hidden = name !== state;
+        screen?.buttons.forEach((button) => button.reset());
+        // Zurück aus der Pause läuft die Runde weiter: Anzeige nicht zurücksetzen.
+        if (!(state === 'playing' && shown === 'paused')) screen?.enter?.();
         shown = state;
       }
-
-      const mode = game.getMode();
-      lives.show(state === 'playing' || state === 'paused' ? mode?.getLives?.() : undefined);
-      timer.show(state === 'playing' ? mode.getTimeLeft?.() : undefined);
-      if (state === 'playing') {
-        const active = mode.getPowerups?.() ?? [];
-        powerups.show(active);
-        hud.classList.toggle('is-gold', active.some(({ id }) => id === 'gold'));
-        write(hud, `Punkte: ${mode.result().score}`);
-      } else if (state === 'paused') {
-        const number = game.getCountdown();
-        write(countdown, number === null ? '' : String(number));
-        write(pauseText, number === null ? 'Hand zeigen zum Weiterspielen' : 'Gleich geht’s weiter');
-      } else if (state === 'gameover') {
-        const summary = game.getSummary();
-        write(endTitle, mode.getLives ? 'Game Over' : 'Runde vorbei');
-        const points = mode.result().score;
-        write(score, `${points} ${points === 1 ? 'Punkt' : 'Punkte'}`);
-        write(record, summary ? `Rekord ${mode.name}: ${summary.highscore}` : '');
-        newRecord.hidden = !summary?.isRecord;
-      }
-
-      screens[state]?.buttons.forEach((b) => b.update(point, ms));
+      screen?.update?.(game.getMode(), ms);
+      screen?.buttons.forEach((button) => button.update(point, ms));
     },
   };
 }

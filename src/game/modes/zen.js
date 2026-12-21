@@ -1,5 +1,6 @@
 // Testmodus "Zen" (nur intern, ?test=zen): endlos, ohne Leben, ohne Bomben.
 
+import { TEXTS } from '../../ui/texte.js';
 import { createField } from '../field.js';
 
 export function createZenMode() {
@@ -8,7 +9,7 @@ export function createZenMode() {
 
   const mode = {
     id: 'zen',
-    name: 'Zen',
+    name: TEXTS.modes.zen,
     field: null,
     start() {
       score = 0;

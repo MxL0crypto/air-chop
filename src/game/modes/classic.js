@@ -4,6 +4,7 @@
 // Verpasste Bombe = nichts. Ohne Leben ist die Runde vorbei.
 // =============================================================================
 
+import { TEXTS } from '../../ui/texte.js';
 import { BOMB, CLASSIC } from '../../config.js';
 import { createField } from '../field.js';
 import { createSpawner } from '../spawner.js';
@@ -23,7 +24,7 @@ export function createClassicMode({ settings = CLASSIC, spawner, random } = {}) 
 
   const mode = {
     id: 'classic',
-    name: 'Klassisch',
+    name: TEXTS.modes.classic,
     field: null,
     start() {
       score = createScore({ random });

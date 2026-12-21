@@ -8,7 +8,8 @@
 // hat er gerade geklickt, muss er erst einmal weg, bevor der Ring wieder läuft.
 // =============================================================================
 
-import { HOVER } from '../config.js';
+import { HOVER, UI } from '../config.js';
+import { icon as createIcon } from './art.js';
 
 /** Die Zeitlogik ohne Bildschirm, damit sie sich testen lässt. */
 export function createDwell(settings = HOVER) {
@@ -56,28 +57,52 @@ export function createDwell(settings = HOVER) {
 }
 
 /**
- * @param {{ label: string, onClick: () => void }} options
+ * @param {{ label: string, onClick: () => void, icon?: string, className?: string,
+ *           extra?: HTMLElement[] }} options
+ *        icon: Kennung aus art.js; extra: weitere Teile unter/neben der Beschriftung
  */
-export function createHoverButton({ label, onClick }) {
+export function createHoverButton({ label, onClick, icon, className = '', extra = [] }) {
   const element = document.createElement('div');
-  element.className = 'air-button';
+  element.className = `air-button ${className}`.trim();
   element.setAttribute('role', 'button');
+  const text = document.createTextNode(label);
   const ring = document.createElement('span');
   ring.className = 'air-ring';
-  element.append(label, ring);
+  ring.setAttribute('aria-hidden', 'true');
+  element.append(...(icon ? [createIcon(icon)] : []), text, ...extra, ring);
   const dwell = createDwell();
+  let pressedMs = 0; // Restzeit des Druckeffekts
+  let noticeMs = 0; // Restzeit eines kurzen Hinweises statt der Beschriftung
 
   function show(progress) {
-    element.style.setProperty('--progress', progress);
+    element.style.setProperty('--fill', progress);
     element.classList.toggle('is-hover', progress > 0);
+  }
+
+  // Der Ring wandert mit dem Finger. Der Knopf ist beim Drüberfahren vergrößert,
+  // darum wird in seine unvergrößerten Maße umgerechnet.
+  function follow(point, box) {
+    const x = ((point.x - box.left) / box.width) * element.offsetWidth - element.clientLeft;
+    const y = ((point.y - box.top) / box.height) * element.offsetHeight - element.clientTop;
+    element.style.setProperty('--finger-x', `${x}px`);
+    element.style.setProperty('--finger-y', `${y}px`);
   }
 
   return {
     element,
+    /** Kurz etwas anderes auf den Knopf schreiben (z. B. "Kommt bald"). */
+    notice(message) {
+      text.textContent = message;
+      noticeMs = UI.noticeMs;
+    },
     /** Beim Erscheinen des Bildschirms aufrufen. */
     reset() {
       dwell.reset();
       show(0);
+      pressedMs = 0;
+      noticeMs = 0;
+      text.textContent = label;
+      element.classList.remove('is-triggered');
     },
     /**
      * Einmal pro Bild aufrufen, solange der Knopf sichtbar ist.
@@ -85,14 +110,23 @@ export function createHoverButton({ label, onClick }) {
      * @param {number} ms
      */
     update(point, ms) {
+      if (noticeMs > 0 && (noticeMs -= ms) <= 0) text.textContent = label;
+      if (pressedMs > 0 && (pressedMs -= ms) <= 0) element.classList.remove('is-triggered');
+
       let inside = null;
+      let box;
       if (point) {
-        const box = element.getBoundingClientRect();
+        box = element.getBoundingClientRect();
         inside = point.x >= box.left && point.x <= box.right && point.y >= box.top && point.y <= box.bottom;
       }
       const { progress, clicked } = dwell.update(inside, ms);
       show(progress);
-      if (clicked) onClick();
+      if (inside && progress > 0) follow(point, box);
+      if (clicked) {
+        pressedMs = UI.pressMs;
+        element.classList.add('is-triggered');
+        onClick();
+      }
     },
   };
 }

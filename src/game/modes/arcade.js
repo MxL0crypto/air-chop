@@ -4,6 +4,7 @@
 // Wirbel = viele Früchte von den Seiten, keine Bomben.
 // =============================================================================
 
+import { TEXTS } from '../../ui/texte.js';
 import { ARCADE } from '../../config.js';
 import { createTimedMode } from './timed.js';
 import { createArcadeSpawner, createPowerupTimers } from '../entities/powerup.js';
@@ -22,7 +23,7 @@ export function createArcadeMode({ settings = ARCADE, spawner, random } = {}) {
 
   return Object.assign(mode, {
     id: 'arcade',
-    name: 'Arcade',
+    name: TEXTS.modes.arcade,
     start() {
       timers.clear();
       used = new Set();

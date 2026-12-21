@@ -207,3 +207,19 @@ export function drawBlade(ctx, blade, now, skin = CLASSIC_SKIN, settings = BLADE
   skin.effect?.(ctx, trail, now);
   ctx.restore();
 }
+
+/**
+ * Gut sichtbarer Fingerpunkt für Menüs, auch auf hellen Knöpfen. Er deckt sich genau
+ * mit der Mitte des Füllrings (.air-ring in buttons.css).
+ */
+export function drawPointer(ctx, { x, y }, screenHeight) {
+  const ringRadius = Math.min(112, screenHeight * 0.1366) / 2;
+  ctx.save();
+  for (const [share, color] of [[0.34, '#2B1708'], [0.25, '#FFFFFF'], [0.12, '#6FE9FF']]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, ringRadius * share, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}

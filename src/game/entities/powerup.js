@@ -8,14 +8,15 @@ import { ARCADE, FRUIT } from '../../config.js';
 import { createSpawner } from '../spawner.js';
 import { FRUIT_TYPES } from '../fruitTypes.js';
 import { createFruit } from './fruit.js';
+import { TEXTS } from '../../ui/texte.js';
 
 const INK = '#2B1708';
 const { size, hitScale } = ARCADE.powerups;
 
 // id = Dateiname der Grafik. color wie in DESIGN.md (--color-frost / -gold / -whirl).
-const powerup = (id, name, letter, color, skin) => ({
+const powerup = (id, letter, color, skin) => ({
   id,
-  name,
+  name: TEXTS.powerups[id],
   letter,
   color,
   skin, // Farbe der Platzhalter-Frucht
@@ -27,9 +28,9 @@ const powerup = (id, name, letter, color, skin) => ({
 });
 
 export const POWERUP_TYPES = [
-  powerup('frost', 'Frost', 'F', '#A7EAFF', '#36BAF3'),
-  powerup('gold', 'Gold', 'G', '#FFC04D', '#FFD23F'),
-  powerup('wirbel', 'Wirbel', 'W', '#CFABFF', '#8A4FBF'),
+  powerup('frost', 'F', '#A7EAFF', '#36BAF3'),
+  powerup('gold', 'G', '#FFC04D', '#FFD23F'),
+  powerup('wirbel', 'W', '#CFABFF', '#8A4FBF'),
 ];
 
 /** flight: x, y, vx, vy, gravity, spin (wie bei createFruit). */

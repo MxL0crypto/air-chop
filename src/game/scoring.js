@@ -5,6 +5,7 @@
 // =============================================================================
 
 import { EFFECTS, SCORING } from '../config.js';
+import { TEXTS } from '../ui/texte.js';
 
 /** Punktestand einer Runde. */
 export function createScore({ settings = SCORING, random = Math.random } = {}) {
@@ -63,7 +64,7 @@ export function createScore({ settings = SCORING, random = Math.random } = {}) {
 export function scoreCutEnd(score, effects, activeCutId) {
   const combo = score.endCut(activeCutId);
   if (!combo) return;
-  effects.label(combo.x, combo.y + EFFECTS.textGap, `${combo.count}er-Combo! +${combo.bonus}`, {
+  effects.label(combo.x, combo.y + EFFECTS.textGap, TEXTS.hits.combo(combo.count, combo.bonus), {
     color: '#FFD23F',
     size: EFFECTS.comboSize,
     seconds: EFFECTS.comboSeconds,
@@ -78,7 +79,7 @@ export function scoreHit(score, effects, fruit, hit, factor = 1) {
   const result = score.addFruit(fruit.type, { ...hit, factor, x, y });
   effects.label(x, y, `+${result.points}`, { color: factor > 1 ? '#FFC04D' : '#FFF1CC' });
   if (result.critical) {
-    effects.label(x, y - EFFECTS.textGap, `KRITISCH! +${result.critical}`, {
+    effects.label(x, y - EFFECTS.textGap, TEXTS.hits.critical(result.critical), {
       color: '#FF9A2E',
       size: EFFECTS.criticalSize,
       seconds: EFFECTS.comboSeconds,

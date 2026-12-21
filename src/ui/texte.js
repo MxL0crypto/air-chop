@@ -1,0 +1,110 @@
+// =============================================================================
+// Alle Texte im Spiel – hier kann man sie ändern, ohne den Code zu durchsuchen.
+// Texte mit ${...} bekommen ihre Zahl oder ihren Namen vom Spiel.
+// =============================================================================
+
+export const TEXTS = {
+  modes: {
+    classic: 'Klassisch',
+    timed: 'Zeitmodus',
+    arcade: 'Arcade',
+    zen: 'Zen',
+  },
+
+  menu: {
+    leaderboard: 'Bestenliste',
+    blades: 'Klingen',
+    achievements: 'Erfolge',
+    tutorial: 'Tutorial',
+    showCamera: 'Kamerabild zeigen',
+    comingSoon: 'Kommt bald',
+    record: (points) => `Rekord ${points}`,
+    back: 'Menü',
+  },
+
+  hud: {
+    score: 'Punkte',
+    time: 'Zeit',
+    timeLeft: 'Restzeit in Sekunden',
+    lives: (left, total) => `${left} von ${total} Leben`,
+    pauseHint: 'Für eine Pause die Hand aus dem Bild nehmen',
+  },
+
+  // Schwebende Meldungen beim Schneiden
+  hits: {
+    combo: (count, bonus) => `${count}er-Combo! +${bonus}`,
+    critical: (bonus) => `KRITISCH! +${bonus}`,
+  },
+
+  powerups: {
+    frost: 'Frost',
+    gold: 'Gold',
+    wirbel: 'Wirbel',
+  },
+
+  pause: {
+    title: 'Pause',
+    showHand: 'Hand zeigen zum Weiterspielen',
+    resuming: 'Gleich geht’s weiter',
+  },
+
+  gameover: {
+    titleLives: 'Game Over', // Modi mit Leben
+    titleTime: 'Runde vorbei', // Modi mit Zeit
+    score: (points) => `${points} ${points === 1 ? 'Punkt' : 'Punkte'}`,
+    newRecord: 'Neuer Rekord!',
+    record: (mode, points) => `Rekord ${mode} · ${points} ${points === 1 ? 'Punkt' : 'Punkte'}`,
+    retry: 'Nochmal',
+  },
+
+  loading: {
+    model: 'Hand-Erkennung wird geladen …',
+    modelError: 'Die Hand-Erkennung konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.',
+  },
+
+  rotate: 'Bitte Tablet quer drehen',
+
+  camera: {
+    intro: 'Schneide Obst mit deinem Zeigefinger!',
+    privacy: 'Das Kamerabild verlässt nie dein Gerät. Gespeichert werden nur dein Spitzname und deine Punkte.',
+    starting: 'Kamera wird gestartet … Erlaube den Zugriff, wenn dein Tablet fragt.',
+    start: 'Kamera starten',
+    retry: 'Nochmal versuchen',
+    errors: {
+      denied: {
+        title: 'Kamera nicht erlaubt',
+        text: 'Air Chop braucht die Kamera, um deine Hand zu sehen. Du kannst es in den Einstellungen wieder erlauben:',
+        steps: [
+          'iPad (Safari): Tippe in der Adressleiste auf „aA“, dann auf „Website-Einstellungen“ und stelle „Kamera“ auf „Erlauben“.',
+          'Android (Chrome): Tippe in der Adressleiste auf das Symbol links neben der Adresse, dann auf „Berechtigungen“ und erlaube die Kamera.',
+          'Lade danach die Seite neu oder tippe auf „Nochmal versuchen“.',
+        ],
+      },
+      notFound: {
+        title: 'Keine Kamera gefunden',
+        text: 'Dieses Gerät hat keine Kamera, oder sie wurde nicht erkannt.',
+        steps: ['Prüfe, ob eine Kamera angeschlossen oder eingeschaltet ist, und versuche es nochmal.'],
+      },
+      inUse: {
+        title: 'Kamera wird gerade benutzt',
+        text: 'Eine andere App oder ein anderer Tab benutzt die Kamera.',
+        steps: ['Schließe andere Apps (z. B. Videoanrufe oder die Kamera-App) und tippe dann auf „Nochmal versuchen“.'],
+      },
+      insecure: {
+        title: 'Seite nicht sicher geöffnet',
+        text: 'Die Kamera geht nur, wenn die Seite über HTTPS geöffnet ist (die Adresse beginnt mit „https://“).',
+        steps: ['Öffne Air Chop über die offizielle https-Adresse des Spiels.'],
+      },
+      unsupported: {
+        title: 'Browser unterstützt die Kamera nicht',
+        text: 'Dieser Browser kann die Kamera nicht für Webseiten freigeben.',
+        steps: ['Benutze Safari auf dem iPad oder Chrome auf Android und aktualisiere den Browser.'],
+      },
+      unknown: {
+        title: 'Die Kamera startet nicht',
+        text: 'Beim Starten der Kamera ist etwas schiefgelaufen.',
+        steps: ['Tippe auf „Nochmal versuchen“. Hilft das nicht, lade die Seite neu.'],
+      },
+    },
+  },
+};

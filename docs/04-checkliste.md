@@ -28,8 +28,8 @@
 - [x] CC-10 Combos & kritische Treffer
 
 ## Phase 3 – Rund machen
-- [ ] CX-04 Menüs & HUD gestalten
-- [ ] CC-11 Menüs, HUD & Luft-Bedienung
+- [x] CX-04 Menüs & HUD gestalten
+- [x] CC-11 Menüs, HUD & Luft-Bedienung
 - [ ] CC-12 Tutorial & Kamera-Check
 - [ ] CC-13 Online-Bestenliste (Supabase)
 - [ ] CD-02 Logo, Icon & Belohnungs-Bildschirme

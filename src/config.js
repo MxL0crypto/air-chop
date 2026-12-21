@@ -95,6 +95,14 @@ export const HOVER = {
   graceMs: 200,
 };
 
+// --- Menüs und Spielanzeige ---
+export const UI = {
+  transitionMs: 220, // weiches Einblenden der Spielanzeige (wie --duration-interface)
+  pressMs: 90, // so lange sieht ein geklickter Knopf gedrückt aus
+  noticeMs: 1500, // so lange steht "Kommt bald" auf einem Knopf
+  pauseHintMs: 4000, // so lange steht der Pause-Hinweis unten im Spiel
+};
+
 // Spielversion (wird später z. B. mit Bestenlisten-Einträgen mitgeschickt).
 export const GAME_VERSION = '0.1.0';
 
@@ -227,13 +235,13 @@ export const EFFECTS = {
   crossSeconds: 0.9, // rotes X an der Stelle einer verpassten Frucht
   crossSize: 0.09, // Größe des X in Bildschirmhöhen
   labelSeconds: 0.9, // Punktabzug ("-10") an der Stelle der Bombe
-  labelSize: 0.09, // Schriftgröße in Bildschirmhöhen
+  labelSize: 0.08, // Schriftgröße in Bildschirmhöhen
   labelRise: 0.08, // so weit steigt die Schrift dabei nach oben (Bildschirmhöhen)
   bannerSeconds: 0.9, // großer Name beim Einsammeln eines Power-ups ("FROST!")
-  bannerSize: 0.15, // Schriftgröße in Bildschirmhöhen
+  bannerSize: 0.095, // Schriftgröße in Bildschirmhöhen
   comboSeconds: 0.9, // "3er-Combo!" und "KRITISCH!" bleiben so lange
-  comboSize: 0.12, // Schriftgröße in Bildschirmhöhen
-  criticalSize: 0.11,
+  comboSize: 0.095, // Schriftgröße in Bildschirmhöhen
+  criticalSize: 0.095,
   textGap: 0.1, // Abstand: "KRITISCH" über, "Combo" unter der Frucht (Bildschirmhöhen)
   criticalSplash: 2, // so viel größer ist der Spritzer bei einem kritischen Treffer
   freezeSeconds: 0.045, // Stopp-Effekt bei kritisch (0.045 s = 2–3 Bilder)

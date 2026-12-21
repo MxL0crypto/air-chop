@@ -4,6 +4,7 @@
 // Bei 0 Sekunden kommen keine Würfe mehr, der Rest fällt noch runter und zählt nicht.
 // =============================================================================
 
+import { TEXTS } from '../../ui/texte.js';
 import { BOMB, TIMED } from '../../config.js';
 import { createField } from '../field.js';
 import { createSpawner } from '../spawner.js';
@@ -18,7 +19,7 @@ export function createTimedMode({ settings = TIMED, spawner, random } = {}) {
 
   const mode = {
     id: 'timed',
-    name: 'Zeitmodus',
+    name: TEXTS.modes.timed,
     field: null,
     start() {
       score = createScore({ random });

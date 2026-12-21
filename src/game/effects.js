@@ -4,6 +4,31 @@
 
 import { EFFECTS } from '../config.js';
 
+// Schrift wie .hit in hud.css: leicht schräg, dicke Kontur, harte Schattenkante.
+function drawHitText(ctx, text, x, y, size, color, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate((-6 * Math.PI) / 180);
+  ctx.scale(scale, scale);
+  ctx.font = `400 ${size}px "Lilita One", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#2B1708';
+  ctx.lineWidth = size * 0.16;
+  ctx.strokeText(text, 0, size * 0.1); // Schattenkante
+  ctx.strokeText(text, 0, 0);
+  ctx.fillStyle = color;
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
+// Kurzer "Plopp" beim Erscheinen: 0.7 → 1.08 → 1 (wie hit-float in hud.css).
+const popScale = (progress) => (progress < 0.3 ? 0.7 + (progress / 0.3) * 0.38 : Math.max(1, 1.08 - (progress - 0.3) * 0.4));
+
+// "Weniger Bewegung" am Gerät eingestellt (DESIGN.md).
+const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 export function createEffects({ settings = EFFECTS, random = Math.random } = {}) {
   let flash = 0; // Restzeit in Sekunden
   let shake = 0;
@@ -70,47 +95,33 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
     },
     /** Steigt langsam auf, verblasst und bleibt immer ganz im Bild. */
     drawLabels(ctx, width, height) {
-      // "Weniger Bewegung" am Gerät eingestellt: Schrift bleibt stehen (DESIGN.md).
-      const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const still = reducedMotion();
       ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#2B1708';
       const base = ctx.globalAlpha;
       for (const label of labels) {
         const size = label.size * height;
-        ctx.font = `800 ${size}px "Lilita One", system-ui, sans-serif`;
-        ctx.lineWidth = size * 0.18;
-        ctx.fillStyle = label.color;
+        ctx.font = `400 ${size}px "Lilita One", system-ui, sans-serif`;
         const progress = label.age / label.seconds;
         const half = ctx.measureText(label.text).width / 2 + size * 0.1;
         const rise = still ? 0 : settings.labelRise * progress;
         const x = Math.min(width - half, Math.max(half, label.x * height));
         const y = Math.min(height - size, Math.max(size, (label.y - rise) * height));
         ctx.globalAlpha = base * Math.min(1, 2 * (1 - progress));
-        ctx.strokeText(label.text, x, y);
-        ctx.fillText(label.text, x, y);
+        drawHitText(ctx, label.text, x, y, size, label.color, still ? 1 : popScale(progress));
       }
       ctx.restore();
     },
     /** Mehrere gleichzeitig stehen untereinander. */
     drawBanners(ctx, width, height) {
       const size = settings.bannerSize * height;
+      const still = reducedMotion();
       ctx.save();
-      ctx.font = `800 ${size}px "Lilita One", system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = size * 0.18;
-      ctx.strokeStyle = '#2B1708';
       const base = ctx.globalAlpha;
       banners.forEach((banner, i) => {
-        const y = height * 0.38 + i * size * 1.1;
-        ctx.globalAlpha = base * Math.min(1, 3 * (1 - banner.age / settings.bannerSeconds));
-        ctx.fillStyle = banner.color;
-        ctx.strokeText(banner.text, width / 2, y);
-        ctx.fillText(banner.text, width / 2, y);
+        const y = height * 0.38 + i * size * 1.3;
+        const progress = banner.age / settings.bannerSeconds;
+        ctx.globalAlpha = base * Math.min(1, 3 * (1 - progress));
+        drawHitText(ctx, banner.text, width / 2, y, size, banner.color, still ? 1 : popScale(progress));
       });
       ctx.restore();
     },

@@ -6,7 +6,7 @@
 import { createCamera } from './camera/camera.js';
 import { createHandTracker } from './tracking/handTracker.js';
 import { createHandView } from './tracking/handView.js';
-import { createBlade, drawBlade } from './game/blade.js';
+import { createBlade, drawBlade, drawPointer } from './game/blade.js';
 import { createBladeTest } from './game/bladeTest.js';
 import { createGame, startLoop } from './game/game.js';
 import { createClassicMode } from './game/modes/classic.js';
@@ -17,6 +17,8 @@ import { createScreens } from './ui/screens/screens.js';
 import { createStorage } from './services/storage.js';
 import { recordRound } from './game/scoring.js';
 import { GAME } from './config.js';
+import { installSymbols } from './ui/art.js';
+import { TEXTS } from './ui/texte.js';
 
 const canvas = document.getElementById('game-canvas');
 const overlay = document.getElementById('overlay');
@@ -25,6 +27,8 @@ const screenRoot = document.getElementById('screens');
 const ctx = canvas.getContext('2d');
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
+
+installSymbols(); // Symbole für Knöpfe und Herzen
 
 // Kamera: Start-/Fehler-Bildschirm erscheint im Overlay, das Overlay (mit Titel)
 // verschwindet, sobald das Kamerabild läuft.
@@ -38,7 +42,12 @@ const modes = { classic: createClassicMode, timed: createTimedMode, arcade: crea
 if (zenTest) modes.zen = createZenMode;
 const storage = createStorage();
 const game = createGame({ modes, onRoundEnd: (result) => recordRound(storage, result) });
-const screens = createScreens({ parent: screenRoot, game });
+// Ausgeblendet wird nur optisch: Die Hand-Erkennung sieht das Bild weiter.
+function showCamera(show) {
+  camera.video.style.opacity = show ? '' : '0';
+}
+showCamera(storage.get().settings.showCamera);
+const screens = createScreens({ parent: screenRoot, game, storage, onShowCamera: showCamera });
 
 // --- Hand-Erkennung laden (startet sofort, parallel zur Kamera) ---
 let modelState = 'loading'; // loading | ready | error
@@ -50,10 +59,12 @@ function updateScreens() {
   screenRoot.hidden = !cameraOn || bladeTest !== null;
   // Ladebildschirm: erst zeigen, wenn die Kamera läuft (vorher gibt es den Start-Bildschirm).
   loading.hidden = !(state === 'running' && modelState !== 'ready');
-  loading.textContent =
-    modelState === 'error'
-      ? 'Die Hand-Erkennung konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.'
-      : 'Hand-Erkennung wird geladen …';
+  const failed = modelState === 'error';
+  const message = document.createElement('p');
+  message.className = failed ? 'error-message' : 'loading-label';
+  if (failed) message.setAttribute('role', 'alert');
+  message.textContent = failed ? TEXTS.loading.modelError : TEXTS.loading.model;
+  loading.replaceChildren(message);
   if (state === 'running' && modelState === 'ready' && game.getState() === 'loading') {
     game.finishLoading();
     if (zenTest) game.startRound('zen');
@@ -126,5 +137,7 @@ startLoop((seconds, now) => {
     screens.update(handPresent && !blocked ? sample.point : null, seconds * 1000);
   }
   drawBlade(ctx, blade, now);
+  // Außerhalb des Spiels ist die Fingerspitze immer deutlich zu sehen.
+  if (!bladeTest && game.getState() !== 'playing' && handPresent && !blocked) drawPointer(ctx, sample.point, height);
   handView.drawDebug(ctx, blade.getSpeed()); // zuletzt, damit die Messpunkte oben liegen
 });
