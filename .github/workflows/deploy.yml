@@ -1,0 +1,62 @@
+# Veröffentlicht Air Chop bei jedem Push auf "main" automatisch auf GitHub Pages.
+name: Online stellen (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  # Erlaubt, den Lauf auch von Hand auf github.com zu starten.
+  workflow_dispatch:
+
+# Rechte, die GitHub Pages zum Veröffentlichen braucht.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Läuft schon eine Veröffentlichung, wartet die nächste, statt sich zu überholen.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: Node (LTS) installieren
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Pakete installieren
+        run: npm ci
+
+      - name: Tests laufen lassen
+        run: npm test
+
+      - name: Spiel bauen
+        run: npm run build
+        env:
+          # Kommen aus den GitHub-Secrets. Fehlen sie noch, bleiben sie leer
+          # und der Build klappt trotzdem (nur die Online-Bestenliste ist dann aus).
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_KEY }}
+
+      - name: Fertiges Spiel (dist/) hochladen
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v5
