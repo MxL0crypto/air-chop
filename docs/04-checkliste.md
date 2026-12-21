@@ -11,8 +11,8 @@
 ## Phase 1 – Fundament
 - [x] CC-00 Projektstart
 - [x] CC-01 GitHub & Online-Veröffentlichung
-- [ ] CD-01 Look & Bildschirme entwerfen
-- [ ] CC-02 Kamera
+- [x] CD-01 Look & Bildschirme entwerfen
+- [x] CC-02 Kamera
 - [ ] CC-03 Hand-Tracking
 - [ ] CC-04 Die Klinge
 - [ ] CX-01 Styleguide (DESIGN.md)

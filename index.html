@@ -45,10 +45,77 @@
         margin: 0;
         font-size: clamp(3rem, 12vw, 8rem);
       }
-      #overlay p {
-        margin: 0.5em 0 0;
-        font-size: clamp(1.2rem, 4vw, 2.5rem);
-        opacity: 0.8;
+      #overlay[hidden],
+      .camera-screen[hidden] {
+        display: none;
+      }
+      /* Kamerabild: füllt den Bildschirm (wie object-fit: cover) und ist gespiegelt.
+         Die Helligkeit kommt aus src/config.js (CAMERA.dimBrightness). */
+      #camera-video {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+        background: #000;
+      }
+      .camera-screen {
+        max-width: 36rem;
+        padding: 0 1.5rem;
+      }
+      .camera-title {
+        margin: 1rem 0 0;
+        font-size: clamp(1.5rem, 4vw, 2.2rem);
+      }
+      .camera-text,
+      .camera-steps {
+        margin: 0.8em 0 0;
+        font-size: clamp(1rem, 2.4vw, 1.4rem);
+        line-height: 1.4;
+        opacity: 0.9;
+      }
+      .camera-steps {
+        text-align: left;
+        padding-left: 1.2em;
+      }
+      .camera-button {
+        margin-top: 1.5rem;
+        padding: 0.8em 1.6em;
+        border: 0;
+        border-radius: 999px;
+        background: #ffd23f;
+        color: #1b1b2f;
+        font: inherit;
+        font-size: clamp(1.2rem, 3vw, 1.8rem);
+        font-weight: 700;
+      }
+      .camera-button:disabled {
+        opacity: 0.5;
+      }
+      /* Hochkant-Hinweis: nur sichtbar, wenn das Gerät hochkant steht. */
+      .rotate-hint {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #1b1b2f;
+        text-align: center;
+        font-size: clamp(1.4rem, 5vw, 2.4rem);
+      }
+      .rotate-hint p {
+        margin: 0;
+      }
+      .rotate-hint-icon {
+        font-size: 4em;
+      }
+      @media (orientation: portrait) {
+        .rotate-hint {
+          display: flex;
+        }
       }
     </style>
   </head>
@@ -59,7 +126,7 @@
     <!-- Overlay: hier erscheinen Menüs, HUD und Hinweise über der Spielfläche -->
     <div id="overlay">
       <h1>Air Chop</h1>
-      <p>Bald geht's los</p>
+      <!-- Start- und Fehler-Bildschirm der Kamera (baut src/camera/camera.js hier ein) -->
     </div>
 
     <script type="module" src="/src/main.js"></script>
