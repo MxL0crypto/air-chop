@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="haelfte">
+      <rect x="128" width="128" height="256"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#haelfte)">
+    <path d="M126 59c3-10 10-16 19-17" fill="none" stroke="#2B1708" stroke-width="8"/>
+    <path d="M133 57c10-15 28-17 45-10-9 16-30 20-45 10Z" fill="#7ED957" stroke="#2B1708" stroke-width="8"/>
+    <path d="M128 57c43 0 82 30 82 77 0 45-34 75-82 75-46 0-82-32-82-76 0-46 36-76 82-76Z" fill="#FF982D" stroke="#2B1708" stroke-width="8"/>
+    <path d="M63 164c26 23 62 32 98 18 18-7 30-18 41-35-6 34-34 58-74 58-29 0-53-16-65-41Z" fill="#ED721D"/>
+    <path d="M66 110c3-12 15-24 28-27 8-2 12 2 12 7-1 5-4 7-10 9-7 3-12 7-15 13-6 10-17 7-15-2Z" fill="#FFF" opacity=".62"/>
+    <path d="M174 146h.1m13-11h.1m-19 27h.1" fill="none" stroke="#B85622" stroke-width="5"/>
+    <g transform="translate(256 0) scale(-1 1)">
+      <path d="M128 65c-37 0-72 27-72 69 0 39 29 67 72 67Z" fill="#FFE3A0" stroke="#2B1708" stroke-width="5"/>
+      <path d="M128 76c-33 0-60 24-60 58 0 32 25 56 60 56Z" fill="#FFAA48"/>
+      <path d="M127 133 86 91m41 42-58-4m58 4-43 42m43-42-20 53" fill="none" stroke="#FFE3A0" stroke-width="5"/>
+      <path d="M128 124c-6 0-10 5-10 10s4 10 10 10Z" fill="#FFF1CC"/>
+    </g>
+  </g>
+</svg>

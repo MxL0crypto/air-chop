@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="haelfte">
+      <rect x="128" width="128" height="256"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#haelfte)">
+    <path d="M157 79c-10-12-19-27-19-45 12-4 25 4 29 24 3-22 15-38 30-40 5 15 1 29-8 42 13-11 26-13 37-3-8 13-22 25-43 29Z" fill="#7ED957" stroke="#2B1708" stroke-width="8"/>
+    <path d="M126 83c17-17 40-30 63-8 21 21 11 45-8 61-28 24-90 67-139 98-8 5-15-1-12-9 21-58 66-117 96-142Z" fill="#FF9A2E" stroke="#2B1708" stroke-width="8"/>
+    <path d="M42 229c27-28 108-87 134-110 16-14 18-27 17-34 12 17 0 36-15 48-28 24-92 68-136 96Z" fill="#ED681D"/>
+    <path d="M101 110c12-12 23-22 35-29 7-4 12-3 14 1 2 5-1 9-8 13-10 7-20 15-30 25-7 7-17-2-11-10Z" fill="#FFF" opacity=".62"/>
+    <path d="M153 103c7 3 12 8 15 13m-83 20c5 1 10 4 15 9m-45 35c4 0 7 2 11 5" fill="none" stroke="#9D4A24" stroke-width="5"/>
+    <path d="M128 90c21-9 40 4 39 22-1 19-16 41-39 54Z" fill="#FF843F" stroke="#2B1708" stroke-width="5"/>
+    <path d="M128 105c13-6 26 0 26 11 0 13-11 28-26 40Z" fill="#FFC065"/>
+    <path d="M128 118c7-3 16-1 16 5 0 8-6 17-16 26Z" fill="#F16A2B"/>
+  </g>
+</svg>
