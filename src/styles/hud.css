@@ -1,0 +1,154 @@
+.screen-playing {
+  --hud-edge: max(26px, 3.8cqh);
+  padding: var(--hud-edge);
+  align-items: flex-start;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+.screen-frame { position: absolute; inset: 0; pointer-events: none; }
+.screen-hud, .screen-lives, .screen-timer, .screen-powerup, .achievement-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 1cqh 1.5cqw;
+  border: var(--edge);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+}
+.screen-hud-score, .screen-timer {
+  min-width: 13cqw;
+  flex-direction: column;
+  gap: 0;
+  font: var(--display);
+  font-size: min(var(--size-score), 6.6cqh);
+}
+.hud-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--weight-label) var(--size-small)/1.2 var(--font-body);
+  color: var(--color-muted);
+}
+.hud-label img { width: 1.25em; }
+.screen-hud-score { color: var(--color-primary); }
+.screen-hud-score.is-gold { color: var(--color-gold); border-color: var(--color-gold); }
+.screen-lives, .screen-timer, .screen-powerups {
+  position: absolute;
+  top: var(--hud-edge);
+  right: var(--hud-edge);
+}
+.heart {
+  width: min(5.2cqw, 7.5cqh);
+  aspect-ratio: 1;
+  stroke: var(--color-ink);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  fill: var(--color-danger);
+}
+.heart.is-lost { fill: var(--color-background); stroke: var(--color-muted); }
+.screen-timer.is-urgent {
+  font-size: min(var(--size-urgent), 7.8cqh);
+  background: var(--color-danger);
+  color: var(--color-ink);
+}
+.is-urgent .hud-label { color: inherit; }
+
+.screen-powerups {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1.2cqw;
+}
+.screen-powerup {
+  flex-direction: column;
+  width: 12.5cqw;
+  padding: .9cqh .8cqw 1.5cqh;
+  color: var(--power-color);
+}
+.screen-powerup-frost, .hit-frost { --power-color: var(--color-frost); }
+.screen-powerup-gold, .hit-gold { --power-color: var(--color-gold); }
+.screen-powerup-wirbel, .hit-wirbel { --power-color: var(--color-whirl); }
+.screen-powerup img { height: min(7cqh, 5cqw); }
+.screen-powerup-bar {
+  width: 100%;
+  height: max(12px, 1.7cqh);
+  background: var(--color-ink);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.screen-powerup-fill {
+  height: 100%;
+  background: currentColor;
+  transform-origin: left center;
+  transform: scaleX(clamp(0, var(--progress, 1), 1));
+}
+.pause-hint {
+  position: absolute;
+  bottom: var(--hud-edge);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-surface);
+  border: var(--edge);
+  border-radius: var(--radius-pill);
+  font-size: var(--size-small);
+  padding: .3em 1em;
+}
+.achievement-toast {
+  position: absolute;
+  top: var(--hud-edge);
+  left: 50%;
+  translate: -50% 0;
+  background: var(--color-primary);
+  color: var(--color-ink);
+  gap: var(--space-2);
+  text-align: left;
+  white-space: nowrap;
+  font-size: var(--size-small);
+}
+.achievement-toast .icon { width: 2.5em; height: 2.5em; }
+.achievement-toast strong { display: block; font: var(--display); }
+.screen-powerups:has(.screen-powerup:not([hidden])) ~ .achievement-toast {
+  top: calc(var(--hud-edge) + 15cqh + 14px);
+}
+
+/* Der Trefferpunkt bleibt der Bezugspunkt, auch ohne Bewegung. */
+.hit {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  translate: -50% -50%;
+  rotate: -6deg;
+  white-space: nowrap;
+  font: var(--display);
+  font-size: min(6cqw, 8cqh);
+  color: var(--power-color, var(--color-white));
+  paint-order: stroke fill;
+  -webkit-text-stroke: .16em var(--color-ink);
+  text-shadow: 0 .1em var(--color-ink);
+  animation: hit-fade var(--duration-message) var(--ease-enter) both;
+}
+.hit-combo { color: var(--color-primary); }
+.hit-critical { color: var(--color-accent); }
+.hit-combo, .hit-critical, .hit-frost, .hit-gold, .hit-wirbel { font-size: min(7cqw, 9.5cqh); }
+@keyframes hit-fade {
+  0%, 74% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen-timer.is-urgent { animation: timer-pulse 1s ease-in-out infinite; }
+  .is-scoring { animation: score-pop var(--duration-score) var(--ease-enter); }
+  .hit { animation-name: hit-float; }
+  @keyframes timer-pulse { 50% { transform: scale(1.09); } }
+  @keyframes score-pop { 45% { transform: scale(1.15); } }
+  @keyframes hit-float {
+    from { transform: translateY(3cqh) scale(.7); }
+    30% { transform: scale(1.08); }
+    75% { opacity: 1; }
+    to { opacity: 0; transform: translateY(-7cqh); }
+  }
+}

@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Air Chop · Bildschirme</title>
+  <link rel="stylesheet" href="../src/styles/base.css">
+  <link rel="stylesheet" href="../src/styles/buttons.css">
+  <link rel="stylesheet" href="../src/styles/screens.css">
+  <link rel="stylesheet" href="../src/styles/hud.css">
+  <style>
+    /* Nur die Galerie scrollt. Jedes Beispiel hat eine eigene Tablet-Fläche. */
+    html, body { height: auto; overflow: visible; touch-action: auto; user-select: auto; }
+    body { background: var(--color-text); color: var(--color-ink); padding: 2.6vw; }
+    header, main { max-width: 2440px; margin: auto; }
+    header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+    header h1 { font: var(--display); font-size: clamp(32px, 4vw, 56px); }
+    header h1 span { color: #a64b0b; }
+    header label, header a { color: inherit; font-size: 18px; }
+    header label { margin-left: auto; cursor: pointer; }
+    header input { width: 18px; height: 18px; accent-color: var(--color-ink); vertical-align: middle; }
+    main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4vw; margin-top: 2vw; }
+    body:has(#large:checked) main { grid-template-columns: 1fr; max-width: 1180px; }
+    @media (max-width: 850px) {
+      main { grid-template-columns: 1fr; }
+      header label { display: none; }
+    }
+    figure { margin: 0; min-width: 0; }
+    figcaption { margin-bottom: 8px; font-size: clamp(18px, 1.65vw, 26px); }
+    .frame {
+      container-type: inline-size;
+      aspect-ratio: 1180/820;
+      overflow: hidden;
+      border-radius: 2vw;
+      box-shadow: 0 5px var(--color-ink);
+      background: var(--color-background);
+    }
+    .tablet {
+      width: 1180px;
+      height: 820px;
+      position: relative;
+      container-type: size;
+      transform-origin: 0 0;
+      transform: scale(tan(atan2(100cqw, 1180px)));
+      color: var(--color-text);
+      background: radial-gradient(ellipse at 50% 87%, #493322, transparent 64%), var(--color-background);
+      overflow: hidden;
+    }
+    .tablet :is(#overlay, #loading, .rotate-hint) { position: absolute; inset: 0; }
+    .tablet .rotate-hint { display: flex; }
+    .tablet .hit { animation: none; }
+    .tablet .air-button, .tablet .camera-button, .tablet .score-name { pointer-events: none; }
+    .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .sample-fruit { position: absolute; transform: translate(-50%, -50%) rotate(var(--angle, 0deg)); }
+    .juice { fill: var(--juice-wassermelone); }
+    .symbols { position: absolute; width: 0; height: 0; }
+  </style>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="classic" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="19" fill="var(--color-text)"/>
+        <path d="M24 5v38M5 24h38M11 11l26 26M37 11 11 37"/>
+      </symbol>
+      <symbol id="clock" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="19" fill="var(--color-text)"/><path d="M24 12v13l9 6"/>
+      </symbol>
+      <symbol id="flash" viewBox="0 0 48 48">
+        <path d="M28 3 9 27h13l-3 18 20-26H26z" fill="var(--color-text)"/>
+      </symbol>
+      <symbol id="cup" viewBox="0 0 48 48">
+        <path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="var(--color-primary)"/>
+        <path d="M14 10H6c0 8 3 12 8 12M34 10h8c0 8-3 12-8 12M24 28v8M15 42h18"/>
+      </symbol>
+      <symbol id="blade" viewBox="0 0 48 48">
+        <path d="M40 6 16 30l4 4L44 10z" fill="var(--color-blade)"/><path d="m14 32-8 8m4-12 10 10"/>
+      </symbol>
+      <symbol id="star" viewBox="0 0 48 48">
+        <path d="M24 4l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 19l14-2z" fill="var(--color-accent)"/>
+      </symbol>
+      <symbol id="play" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="19" fill="var(--color-success)"/><path d="M19 15l14 9-14 9z" fill="var(--color-text)"/>
+      </symbol>
+      <symbol id="lock" viewBox="0 0 48 48">
+        <rect x="9" y="21" width="30" height="22" rx="6"/><path d="M15 21v-7a9 9 0 0 1 18 0v7m-9 9v4"/>
+      </symbol>
+      <symbol id="check" viewBox="0 0 48 48"><path d="m7 25 11 11 23-25" stroke-width="7"/></symbol>
+      <symbol id="back" viewBox="0 0 48 48"><path d="M42 24H6l15-15M6 24l15 15"/></symbol>
+      <symbol id="next" viewBox="0 0 48 48"><path d="M6 24h36L27 9m15 15L27 39"/></symbol>
+      <symbol id="retry" viewBox="0 0 48 48"><path d="M8 20a17 17 0 1 1 2 15M7 7v14h14"/></symbol>
+      <symbol id="camera" viewBox="0 0 48 48">
+        <rect x="3" y="10" width="29" height="28" rx="6" fill="var(--color-text)"/><path d="M32 20 44 13v22l-12-7z"/>
+      </symbol>
+      <symbol id="hand" viewBox="0 0 96 96">
+        <path fill="currentColor" stroke="var(--color-ink)" d="M23 51V24a7 7 0 0 1 14 0v17V13a7 7 0 0 1 14 0v27-23a7 7 0 0 1 14 0v26-15a7 7 0 0 1 14 0v30Q79 89 51 89H46Q32 89 22 75L7 53Q3 45 12 43Q16 42 23 51Z"/>
+        <path stroke="var(--color-ink)" d="M24 52q14 2 15 15"/>
+      </symbol>
+      <symbol id="rotate" viewBox="0 0 96 96">
+        <rect x="9" y="33" width="78" height="49" rx="8"/><path d="M76 53v9M24 21C35 4 61 5 72 22M72 10v12H60"/>
+      </symbol>
+      <symbol id="life" viewBox="0 0 24 24">
+        <path d="M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.5 3c1.9 0 3.5 1 4.5 2.5C13 4 14.6 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z"/>
+      </symbol>
+      <linearGradient id="rainbow">
+        <stop stop-color="#ff5a4a"/><stop offset=".25" stop-color="#ffd23f"/><stop offset=".5" stop-color="#7ed957"/>
+        <stop offset=".75" stop-color="#6fe9ff"/><stop offset="1" stop-color="#cfabff"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <header>
+    <h1>Air Chop <span>· Bildschirme</span></h1>
+    <a href="styleguide.html">Styleguide</a>
+    <a href="sprites.html">Obst und Gemüse</a>
+    <label><input id="large" type="checkbox"> Einzeln vergrößern</label>
+  </header>
+  <main>
+
+    <figure>
+      <figcaption>Hauptmenü · Finger über Zeitmodus</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-menu">
+          <div class="menu-brand">
+            <svg class="brand-orange" aria-hidden="true" viewBox="0 0 120 120" stroke="var(--color-ink)" stroke-width="6">
+              <circle cx="60" cy="64" r="44" fill="var(--color-accent)"/>
+              <path d="M60 22c0-12 10-16 20-14-2 10-8 16-20 14z" fill="var(--color-success)" stroke-width="5"/>
+              <path d="M32 52a32 32 0 0 1 20-20" fill="none" stroke="var(--color-text)" stroke-width="7" stroke-linecap="round"/>
+            </svg>
+            <h1 class="logo">Air <span>Chop</span></h1>
+            <svg class="brand-melon" aria-hidden="true" viewBox="0 0 140 90" fill="var(--color-ink)">
+              <path d="M10 12h120a60 60 0 0 1-120 0z" fill="var(--color-success)" stroke="var(--color-ink)" stroke-width="6"/>
+              <path d="M22 12h96a48 48 0 0 1-96 0z" fill="var(--color-danger)"/>
+              <path d="M22 12h96" stroke="var(--color-ink)" stroke-width="5"/>
+              <ellipse cx="50" cy="32" rx="4" ry="7"/><ellipse cx="70" cy="40" rx="4" ry="7"/><ellipse cx="90" cy="32" rx="4" ry="7"/>
+              <path d="M30 26a30 30 0 0 0 10 16" fill="none" stroke="var(--color-text)" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="menu-grid">
+            <div class="air-button mode-button mode-classic" role="button"><svg class="icon" aria-hidden="true"><use href="#classic"/></svg>Klassisch<small class="mode-record">Rekord 128</small><span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button mode-button mode-timed is-hover" role="button" style="--fill:.5"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Zeitmodus<small class="mode-record">Rekord 236</small><span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button mode-button mode-arcade" role="button"><svg class="icon" aria-hidden="true"><use href="#flash"/></svg>Arcade<small class="mode-record">Rekord 402</small><span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#cup"/></svg>Bestenliste<span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#blade"/></svg>Klingen<span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#star"/></svg>Erfolge<span class="air-ring" aria-hidden="true"></span></div>
+          </div>
+          <div class="menu-foot">
+            <div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Tutorial<span class="air-ring" aria-hidden="true"></span></div>
+            <svg class="menu-streak" viewBox="0 0 240 100" aria-hidden="true" fill="none" stroke-linecap="round">
+              <path d="M8 90Q110 70 230 8" stroke="var(--color-blade)" stroke-width="18" opacity=".35"/>
+              <path d="M8 90Q110 70 230 8" stroke="white" stroke-width="7"/>
+              <g transform="translate(70,30) rotate(-18)">
+                <path d="M0 0a24 24 0 0 0 48 0z" fill="var(--color-danger)" stroke="var(--color-ink)" stroke-width="5"/>
+                <path d="M10 8a14 14 0 0 0 6 10" stroke="var(--color-text)" stroke-width="4"/>
+              </g>
+            </svg>
+            <div class="air-button camera-switch" role="switch" aria-checked="true">Kamerabild zeigen<span class="switch-track"></span><span class="air-ring" aria-hidden="true"></span></div>
+          </div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Arcade · Power-ups und letzte 10 Sekunden</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-playing">
+          <div class="screen-frame" style="box-shadow:inset 0 0 0 8px #a7eaffb3, inset 0 0 0 16px #ffc04db3, inset 0 0 0 24px #cfabffb3"></div>
+          <img class="sample-fruit" src="../src/assets/sprites/ananas.svg" alt="" style="left:15%; top:48%; width:23%; --angle:-25deg">
+          <img class="sample-fruit" src="../src/assets/sprites/erdbeere.svg" alt="" style="left:85%; top:74%; width:16%; --angle:19deg">
+          <img class="sample-fruit" src="../src/assets/sprites/karotte.svg" alt="" style="left:80%; top:35%; width:18%; --angle:54deg">
+          <svg class="scene juice" viewBox="0 0 1180 820" aria-hidden="true">
+            <path d="M518 500Q358 547 368 520T518 500M553 490Q573 354 597 370T553 490M585 532Q724 484 727 513T585 532M558 538Q506 678 484 642T558 538"/>
+            <circle cx="610" cy="393" r="10"/><circle cx="339" cy="541" r="11"/>
+            <circle cx="532" cy="627" r="8"/><circle cx="476" cy="682" r="7"/><circle cx="751" cy="495" r="12"/>
+          </svg>
+          <img class="sample-fruit" src="../src/assets/sprites/wassermelone-links.svg" alt="" style="left:45%; top:56%; width:28%; --angle:53deg">
+          <img class="sample-fruit" src="../src/assets/sprites/wassermelone-rechts.svg" alt="" style="left:51%; top:67%; width:28%; --angle:63deg">
+          <svg class="scene" viewBox="0 0 1180 820" aria-hidden="true" fill="none" stroke-linecap="round">
+            <path d="M240 688Q487 545 801 324" stroke="var(--color-blade)" stroke-width="36" opacity=".25"/><path d="M240 688Q487 545 801 324" stroke="var(--color-blade)" stroke-width="17"/><path d="M240 688Q487 545 801 324" stroke="white" stroke-width="8"/>
+          </svg>
+          <p class="screen-hud screen-hud-score is-gold"><span class="hud-label">Punkte</span><span>384</span></p>
+          <p role="timer" class="screen-timer is-urgent"><span class="hud-label"><img src="../src/assets/sprites/hud/uhr.svg" alt="">Zeit</span>8</p>
+          <div class="screen-powerups">
+            <div class="screen-powerup screen-powerup-frost">
+              <img alt="frost" src="../src/assets/sprites/hud/frost-icon.svg">
+              <div class="screen-powerup-bar"><div class="screen-powerup-fill" style="--progress:0.42"></div></div>
+            </div>
+            <div class="screen-powerup screen-powerup-gold">
+              <img alt="gold" src="../src/assets/sprites/hud/gold-icon.svg">
+              <div class="screen-powerup-bar"><div class="screen-powerup-fill" style="--progress:0.86"></div></div>
+            </div>
+            <div class="screen-powerup screen-powerup-wirbel">
+              <img alt="wirbel" src="../src/assets/sprites/hud/wirbel-icon.svg">
+              <div class="screen-powerup-bar"><div class="screen-powerup-fill" style="--progress:0.64"></div></div>
+            </div>
+          </div>
+          <span class="hit hit-combo" style="--x:46%; --y:32%">3er-Combo! +3</span>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Kamera starten</figcaption>
+      <div class="frame"><div class="tablet">
+        <div id="overlay">
+          <h1 class="logo">Air <span>Chop</span></h1>
+          <section class="camera-screen">
+            <p class="camera-intro">Schneide Obst mit deinem Zeigefinger!</p>
+            <p class="camera-text">Das Kamerabild verlässt nie dein Gerät. Gespeichert werden nur dein Spitzname und deine Punkte.</p>
+            <button class="camera-button" type="button"><svg class="icon" aria-hidden="true"><use href="#camera"/></svg>Kamera starten</button>
+          </section>
+        </div>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Hand-Erkennung laden</figcaption>
+      <div class="frame"><div class="tablet">
+        <div id="loading">
+          <img class="sample-fruit" src="../src/assets/sprites/orange.svg" alt="" style="left:23%; top:30%; width:14%; --angle:-20deg">
+          <img class="sample-fruit" src="../src/assets/sprites/apfel.svg" alt="" style="left:50%; top:25%; width:17%; --angle:14deg">
+          <img class="sample-fruit" src="../src/assets/sprites/erdbeere.svg" alt="" style="left:77%; top:30%; width:13%; --angle:35deg">
+          <div style="height:16cqh"></div>
+          <p class="loading-label">Hand-Erkennung wird geladen …</p>
+          <div class="loading-track" role="progressbar" aria-label="Hand-Erkennung" aria-valuenow="65" style="--progress:.65"></div>
+        </div>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Klassisch · Leben und Erfolg</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-playing">
+          <img class="sample-fruit" src="../src/assets/sprites/bombe.svg" alt="" style="left:84%; top:62%; width:20%; --angle:20deg">
+          <img class="sample-fruit" src="../src/assets/sprites/apfel-links.svg" alt="" style="left:48%; top:52%; width:22%; --angle:-32deg">
+          <img class="sample-fruit" src="../src/assets/sprites/apfel-rechts.svg" alt="" style="left:53%; top:55%; width:22%; --angle:18deg">
+          <img class="sample-fruit" src="../src/assets/sprites/banane.svg" alt="" style="left:18%; top:67%; width:23%; --angle:-19deg">
+          <svg class="scene" viewBox="0 0 1180 820" aria-hidden="true" fill="none" stroke-linecap="round">
+            <path d="M520 600Q611 384 663 261" stroke="var(--color-blade)" stroke-width="36" opacity=".25"/><path d="M520 600Q611 384 663 261" stroke="var(--color-blade)" stroke-width="17"/><path d="M520 600Q611 384 663 261" stroke="white" stroke-width="8"/>
+          </svg>
+          <p class="screen-hud screen-hud-score"><span class="hud-label">Punkte</span><span>96</span></p>
+          <div class="screen-lives" role="img" aria-label="2 von 3 Leben"><svg class="heart"><use href="#life"/></svg><svg class="heart"><use href="#life"/></svg><svg class="heart is-lost"><use href="#life"/></svg></div>
+          <div class="achievement-toast" role="status"><svg class="icon" aria-hidden="true"><use href="#star"/></svg><div>Erfolg freigeschaltet<strong>Obstsalat</strong></div></div>
+          <span class="hit" style="--x:39%; --y:34%">+1</span>
+          <p class="pause-hint">Für eine Pause die Hand aus dem Bild nehmen</p>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Zeitmodus · Kritischer Treffer</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-playing">
+          <img class="sample-fruit" src="../src/assets/sprites/kirsche.svg" alt="" style="left:20%; top:42%; width:16%; --angle:-14deg">
+          <img class="sample-fruit" src="../src/assets/sprites/orange-links.svg" alt="" style="left:45%; top:58%; width:26%; --angle:-32deg">
+          <img class="sample-fruit" src="../src/assets/sprites/orange-rechts.svg" alt="" style="left:53%; top:61%; width:26%; --angle:-27deg">
+          <img class="sample-fruit" src="../src/assets/sprites/aubergine.svg" alt="" style="left:81%; top:65%; width:21%; --angle:80deg">
+          <svg class="scene" viewBox="0 0 1180 820" aria-hidden="true" fill="none" stroke-linecap="round">
+            <path d="M357 694Q574 506 717 327" stroke="var(--color-blade)" stroke-width="36" opacity=".25"/><path d="M357 694Q574 506 717 327" stroke="var(--color-blade)" stroke-width="17"/><path d="M357 694Q574 506 717 327" stroke="white" stroke-width="8"/>
+          </svg>
+          <p class="screen-hud screen-hud-score"><span class="hud-label">Punkte</span><span>178</span></p>
+          <p role="timer" class="screen-timer"><span class="hud-label"><img src="../src/assets/sprites/hud/uhr.svg" alt="">Zeit</span>35</p>
+          <span class="hit hit-critical" style="--x:56%; --y:29%">KRITISCH! +10</span>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Pause · Hand verloren</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-paused">
+          <svg class="icon prompt-art" aria-hidden="true"><use href="#hand"/></svg>
+          <h2 class="screen-title">Pause</h2>
+          <p class="screen-text">Hand zeigen zum Weiterspielen</p>
+          <p class="screen-countdown"></p>
+          <div class="air-buttons"><div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Menü<span class="air-ring" aria-hidden="true"></span></div></div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Rundenende · Rekord und Eintrag</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-gameover">
+          <h2 class="screen-title">Runde vorbei</h2>
+          <p class="screen-final-score">402 Punkte</p>
+          <p class="screen-record"><svg class="icon" aria-hidden="true"><use href="#cup"/></svg>Neuer Rekord!</p>
+          <p class="new-achievement"><svg class="icon" aria-hidden="true"><use href="#star"/></svg>Neu erreicht · Power-Spieler</p>
+          <div class="score-form">
+            <label>Spitzname<input class="score-name" value="Apfelblitz" minlength="2" maxlength="16" readonly></label>
+            <div class="air-button is-confirm" role="button"><svg class="icon" aria-hidden="true"><use href="#check"/></svg>Eintragen<span class="air-ring" aria-hidden="true"></span></div>
+          </div>
+          <div class="air-buttons"><div class="air-button is-primary" role="button"><svg class="icon" aria-hidden="true"><use href="#retry"/></svg>Nochmal<span class="air-ring" aria-hidden="true"></span></div><div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Menü<span class="air-ring" aria-hidden="true"></span></div></div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Bestenliste · Top 20</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-leaderboard">
+          <div class="collection-head"><h2 class="screen-title">Bestenliste</h2><div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Menü<span class="air-ring" aria-hidden="true"></span></div></div>
+          <div class="score-tabs">
+            <div role="tablist" aria-label="Modus"><div class="air-button" role="tab" aria-selected="true">Arcade<span class="air-ring" aria-hidden="true"></span></div><div class="air-button" role="tab" aria-selected="false">Klassisch<span class="air-ring" aria-hidden="true"></span></div><div class="air-button" role="tab" aria-selected="false">Zeitmodus<span class="air-ring" aria-hidden="true"></span></div></div>
+            <div role="tablist" aria-label="Zeitraum"><div class="air-button" role="tab" aria-selected="true">Diese Woche<span class="air-ring" aria-hidden="true"></span></div><div class="air-button" role="tab" aria-selected="false">Alle Zeiten<span class="air-ring" aria-hidden="true"></span></div></div>
+          </div>
+          <ol class="score-list">
+            <li class="score-row"><span class="score-rank">1.</span>Kirschkönig<span class="score-points">421</span></li>
+            <li class="score-row is-own"><span class="score-rank">2.</span>Apfelblitz<span class="own-label">Du</span><span class="score-points">402</span></li>
+            <li class="score-row"><span class="score-rank">3.</span>Wirbelwind<span class="score-points">387</span></li>
+            <li class="score-row"><span class="score-rank">4.</span>WildeMelone<span class="score-points">361</span></li>
+            <li class="score-row"><span class="score-rank">5.</span>Zitrone_7<span class="score-points">354</span></li>
+          </ol>
+          <div class="pager"><div class="air-button is-locked" role="button" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Zurück<span class="air-ring" aria-hidden="true"></span></div><span>1 von 4</span><div class="air-button is-primary" role="button">Weiter<svg class="icon" aria-hidden="true"><use href="#next"/></svg><span class="air-ring" aria-hidden="true"></span></div></div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Klingen · Aktiv, verfügbar und gesperrt</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-skins">
+          <div class="collection-head"><h2 class="screen-title">Klingen</h2><span class="collection-count">2.140 Gesamtpunkte</span><div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Menü<span class="air-ring" aria-hidden="true"></span></div></div>
+          <div class="skin-grid">
+            <div class="air-button skin-button" role="button" aria-pressed="false"><svg class="skin-preview" viewBox="0 0 244 80" aria-hidden="true">
+                <path d="M23 60Q140 64 222 19"/><path d="M23 60Q140 64 222 19"/>
+              </svg>
+              Klassik
+              <span class="skin-info">Verfügbar</span><span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button skin-button" role="button" aria-pressed="true"><svg class="skin-preview skin-fire" viewBox="0 0 244 80" aria-hidden="true">
+                <path d="M23 60Q140 64 222 19"/><path d="M23 60Q140 64 222 19"/><path style="stroke-width:6" d="m60 42 13-4m37-8 9-5m44 35 6-4"/>
+              </svg>
+              Feuer
+              <span class="skin-info"><svg class="icon" aria-hidden="true"><use href="#check"/></svg>Aktiv</span><span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button skin-button" role="button" aria-pressed="false"><svg class="skin-preview skin-rainbow" viewBox="0 0 244 80" aria-hidden="true">
+                <path d="M23 60Q140 64 222 19" style="stroke:url(#rainbow)"/><path d="M23 60Q140 64 222 19"/>
+              </svg>
+              Regenbogen
+              <span class="skin-info">Verfügbar</span><span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button skin-button is-locked" role="button" aria-pressed="false" aria-disabled="true"><svg class="skin-preview skin-ice" viewBox="0 0 244 80" aria-hidden="true">
+                <path d="M23 60Q140 64 222 19"/><path d="M23 60Q140 64 222 19"/><path style="stroke-width:4" d="M56 18v22M46 23l20 12m0-12L46 35m144 15v20m-9-15 18 10m0-10-18 10"/>
+              </svg>
+              Eis
+              <span class="skin-info"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>3.000 Punkte</span><span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button skin-button is-locked" role="button" aria-pressed="false" aria-disabled="true"><svg class="skin-preview skin-poison" viewBox="0 0 244 80" aria-hidden="true">
+                <path d="M23 60Q140 64 222 19"/><path d="M23 60Q140 64 222 19"/><g fill="currentColor"><circle cx="62" cy="27" r="7"/><circle cx="83" cy="37" r="4"/><circle cx="162" cy="62" r="6"/></g>
+              </svg>
+              Gift
+              <span class="skin-info"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>5.000 Punkte</span><span class="air-ring" aria-hidden="true"></span></div>
+            <div class="air-button skin-button is-locked" role="button" aria-pressed="false" aria-disabled="true"><svg class="skin-preview skin-gold" viewBox="0 0 244 80" aria-hidden="true">
+                <path d="M23 60Q140 64 222 19"/><path d="M23 60Q140 64 222 19"/><path style="stroke-width:5" d="M76 17v20M66 27h20m90 32h14m-7-7v14"/>
+              </svg>
+              Gold
+              <span class="skin-info"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>Meisterkoch</span><span class="air-ring" aria-hidden="true"></span></div>
+          </div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Erfolge · 6 von 12 pro Seite</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-achievements">
+          <div class="collection-head"><h2 class="screen-title">Erfolge</h2><span class="collection-count">4 von 12 erreicht</span><div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Menü<span class="air-ring" aria-hidden="true"></span></div></div>
+          <ul class="achievement-list">
+            <li class="achievement is-earned" aria-label="Erster Schnitt, erreicht"><svg class="icon" aria-hidden="true"><use href="#star"/></svg><div><strong>Erster Schnitt</strong><p>Eine Frucht schneiden</p></div></li>
+            <li class="achievement is-earned" aria-label="Obstsalat, erreicht"><svg class="icon" aria-hidden="true"><use href="#star"/></svg><div><strong>Obstsalat</strong><p>100 Früchte schneiden</p></div></li>
+            <li class="achievement" aria-label="Gemüsehändler, noch offen"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><div><strong>Gemüsehändler</strong><p>1.000 Früchte schneiden</p></div></li>
+            <li class="achievement is-earned" aria-label="Dreierpack, erreicht"><svg class="icon" aria-hidden="true"><use href="#star"/></svg><div><strong>Dreierpack</strong><p>Erste 3er-Combo schaffen</p></div></li>
+            <li class="achievement" aria-label="Combo-König, noch offen"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><div><strong>Combo-König</strong><p>5er-Combo oder mehr schaffen</p></div></li>
+            <li class="achievement is-earned" aria-label="Kritiker, erreicht"><svg class="icon" aria-hidden="true"><use href="#star"/></svg><div><strong>Kritiker</strong><p>10 kritische Treffer erzielen</p></div></li>
+          </ul>
+          <div class="pager"><div class="air-button is-locked" role="button" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Zurück<span class="air-ring" aria-hidden="true"></span></div><span>1 von 2</span><div class="air-button is-primary" role="button">Weiter<svg class="icon" aria-hidden="true"><use href="#next"/></svg><span class="air-ring" aria-hidden="true"></span></div></div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Pause · Countdown</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-paused">
+          <h2 class="screen-title">Pause</h2>
+          <p class="screen-text">Gleich geht’s weiter</p>
+          <p class="screen-countdown">3</p>
+          <div class="air-buttons"><div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Menü<span class="air-ring" aria-hidden="true"></span></div></div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Tutorial · Kamera-Check</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-tutorial">
+          <div>
+            <span class="tutorial-step">1 von 5</span>
+            <h2 class="screen-title">Zeig deine Hand</h2>
+          </div>
+          <svg class="icon tutorial-target" aria-hidden="true"><use href="#hand"/></svg>
+          <p class="screen-text">Halte die ganze Hand ins Bild und achte auf gutes Licht.</p>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Tutorial · Zielen</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-tutorial">
+          <div>
+            <span class="tutorial-step">2 von 5</span>
+            <h2 class="screen-title">Ziele mit dem Zeigefinger</h2>
+          </div>
+          <svg class="scene" viewBox="0 0 1180 820" aria-hidden="true" fill="none" stroke-linecap="round">
+            <path d="M292 544Q465 568 816 342" stroke="var(--color-blade)" stroke-width="36" opacity=".25"/><path d="M292 544Q465 568 816 342" stroke="var(--color-blade)" stroke-width="17"/><path d="M292 544Q465 568 816 342" stroke="white" stroke-width="8"/>
+          </svg>
+          <svg class="scene" viewBox="0 0 1180 820" aria-hidden="true">
+            <circle cx="816" cy="342" r="76" stroke="var(--color-primary)" stroke-width="12" fill="none"/>
+            <circle cx="816" cy="342" r="26" fill="white" stroke="var(--color-blade)" stroke-width="9"/>
+          </svg>
+          <p class="screen-text">Bewege den Finger langsam. Die Klinge folgt dir.</p>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Tutorial · Probe-Schnitt</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-tutorial">
+          <div>
+            <span class="tutorial-step">3 von 5</span>
+            <h2 class="screen-title">Wisch schnell durch!</h2>
+          </div>
+          <img class="tutorial-target" src="../src/assets/sprites/apfel.svg" alt="Apfel">
+          <p class="screen-text">Schneide den Apfel mit einem schnellen Wisch.</p>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Tutorial · Bombe</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-tutorial">
+          <div>
+            <span class="tutorial-step">4 von 5</span>
+            <h2 class="screen-title">Bomben nicht treffen!</h2>
+          </div>
+          <img class="tutorial-target" src="../src/assets/sprites/bombe.svg" alt="Bombe">
+          <p class="screen-text">Warte drei Sekunden, ohne die Bombe zu berühren.</p>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Tutorial · Fertig</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-tutorial">
+          <div>
+            <span class="tutorial-step">5 von 5</span>
+            <h2 class="screen-title">Geschafft!</h2>
+          </div>
+          <svg class="icon tutorial-target is-ready" aria-hidden="true"><use href="#check"/></svg>
+          <div class="air-buttons"><div class="air-button is-confirm is-triggered" role="button">Zum Menü<svg class="icon" aria-hidden="true"><use href="#next"/></svg><span class="air-ring" aria-hidden="true"></span></div></div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Kamera · Zugriff abgelehnt</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen">
+          <div class="camera-screen">
+            <h2 class="camera-title">Kamera nicht erlaubt</h2>
+            <p class="camera-text">Air Chop braucht die Kamera, um deine Hand zu sehen. So gibst du sie frei.</p>
+            <ul class="camera-steps">
+              <li>Safari auf dem iPad · Öffne die Website-Einstellungen in der Adressleiste. Stelle die Kamera auf „Erlauben“.</li>
+              <li>Chrome auf Android · Tippe links neben der Adresse auf das Symbol der Website. Erlaube die Kamera unter „Berechtigungen“.</li>
+              <li>Lade die Seite neu oder tippe auf „Nochmal versuchen“.</li>
+            </ul>
+            <button class="camera-button" type="button"><svg class="icon" aria-hidden="true"><use href="#retry"/></svg>Nochmal versuchen</button>
+          </div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Bestenliste · Offline</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-leaderboard">
+          <div class="collection-head"><h2 class="screen-title">Bestenliste</h2><div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Menü<span class="air-ring" aria-hidden="true"></span></div></div>
+          <div class="score-tabs">
+            <div role="tablist" aria-label="Modus"><div class="air-button" role="tab" aria-selected="true">Arcade<span class="air-ring" aria-hidden="true"></span></div><div class="air-button" role="tab" aria-selected="false">Klassisch<span class="air-ring" aria-hidden="true"></span></div><div class="air-button" role="tab" aria-selected="false">Zeitmodus<span class="air-ring" aria-hidden="true"></span></div></div>
+            <div role="tablist" aria-label="Zeitraum"><div class="air-button" role="tab" aria-selected="true">Diese Woche<span class="air-ring" aria-hidden="true"></span></div><div class="air-button" role="tab" aria-selected="false">Alle Zeiten<span class="air-ring" aria-hidden="true"></span></div></div>
+          </div>
+          <p class="error-message" role="status">Bestenliste gerade nicht erreichbar</p>
+          <p class="screen-text">Du kannst trotzdem weiterspielen.</p>
+          <div class="air-buttons"><div class="air-button is-primary" role="button"><svg class="icon" aria-hidden="true"><use href="#retry"/></svg>Nochmal versuchen<span class="air-ring" aria-hidden="true"></span></div></div>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Hochkant-Hinweis</figcaption>
+      <div class="frame"><div class="tablet">
+        <div class="rotate-hint" role="alert"><svg class="icon" aria-hidden="true"><use href="#rotate"/></svg><p>Bitte Tablet quer drehen</p></div>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Arcade · Meldungen beim Einsammeln</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-playing">
+          <p class="screen-hud screen-hud-score"><span class="hud-label">Punkte</span><span>241</span></p>
+          <p role="timer" class="screen-timer"><span class="hud-label"><img src="../src/assets/sprites/hud/uhr.svg" alt="">Zeit</span>27</p>
+          <img class="sample-fruit" src="../src/assets/sprites/frost.svg" alt="" style="left:19%; top:34%; width:17%; --angle:-16deg">
+          <span class="hit hit-frost" style="--x:43%; --y:33%">FROST!</span>
+          <img class="sample-fruit" src="../src/assets/sprites/gold.svg" alt="" style="left:74%; top:53%; width:18%; --angle:14deg">
+          <span class="hit hit-gold" style="--x:50%; --y:54%">GOLD!</span>
+          <img class="sample-fruit" src="../src/assets/sprites/wirbel.svg" alt="" style="left:28%; top:75%; width:18%; --angle:-20deg">
+          <span class="hit hit-wirbel" style="--x:53%; --y:76%">WIRBEL!</span>
+        </section>
+      </div></div>
+    </figure>
+
+    <figure>
+      <figcaption>Rundenende · Ungültiger Spitzname</figcaption>
+      <div class="frame"><div class="tablet">
+        <section class="screen screen-gameover">
+          <h2 class="screen-title">Runde vorbei</h2>
+          <p class="screen-final-score">99 Punkte</p>
+          <p class="screen-text">Rekord in Klassisch · 128 Punkte</p>
+          <div class="score-form">
+            <label>Spitzname<input class="score-name" value="K" aria-invalid="true" aria-describedby="name-error" readonly></label>
+            <div class="air-button is-locked" role="button" aria-disabled="true">Eintragen<span class="air-ring" aria-hidden="true"></span></div>
+          </div>
+          <p class="error-message" id="name-error">Dein Spitzname braucht 2 bis 16 Zeichen.</p>
+          <div class="air-buttons"><div class="air-button is-primary" role="button"><svg class="icon" aria-hidden="true"><use href="#retry"/></svg>Nochmal<span class="air-ring" aria-hidden="true"></span></div><div class="air-button" role="button"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Menü<span class="air-ring" aria-hidden="true"></span></div></div>
+        </section>
+      </div></div>
+    </figure>
+
+  </main>
+</body>
+</html>

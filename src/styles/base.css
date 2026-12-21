@@ -1,0 +1,96 @@
+@import "./fonts.css";
+@import "./tokens.css";
+
+:root {
+  --edge: var(--stroke-ui) solid var(--color-ink);
+  --light: radial-gradient(ellipse at 50% 20%, #8a5a1e80, transparent 70%);
+  --display: var(--weight-display) var(--size-heading)/var(--leading-display) var(--font-display);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: var(--weight-body) var(--size-body)/var(--leading-body) var(--font-body);
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+button, input { color: inherit; font: inherit; }
+:focus-visible { outline: var(--stroke-ui) solid var(--color-blade); outline-offset: 6px; }
+
+#camera-video, #game-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#camera-video { object-fit: cover; transform: scaleX(-1); }
+#game-canvas { z-index: 20; }
+
+/* Die Bedienfläche bleibt innerhalb der Aussparungen. Canvas und Video sind randlos. */
+#screens, #overlay, #loading, .rotate-hint {
+  position: fixed;
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+         env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  z-index: 30;
+  container-type: size;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Im Menü zeichnet dieselbe Canvas die Fingerspitze über den Knöpfen. */
+#screens { z-index: 10; }
+#screens:has(.screen-playing:not([hidden])) { z-index: 30; }
+
+.screen, #overlay, #loading, .rotate-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  gap: min(var(--space-3), 3.65cqh);
+  padding: 3cqh min(var(--space-4), 6.78cqw) 4cqh;
+}
+.screen:not(.screen-playing, .screen-tutorial) { background: var(--light), var(--color-overlay); }
+#overlay, #loading, .rotate-hint {
+  background: var(--light), var(--color-background);
+  box-shadow: 0 0 0 100vmax var(--color-background);
+}
+#loading { z-index: 50; }
+.rotate-hint { z-index: 100; display: none; }
+@media (orientation: portrait) {
+  .rotate-hint { display: flex; }
+}
+
+.icon {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-icon);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen:not(.screen-playing), .camera-screen, .achievement-toast, .screen-powerup {
+    animation: enter var(--duration-interface) var(--ease-enter);
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+}
