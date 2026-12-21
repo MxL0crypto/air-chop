@@ -31,6 +31,7 @@ export function createHandView({ video, tracker, debug }) {
   let smoothed = null; // geglättete Fingerspitze in Bildschirm-Pixeln
   let rawTip = null; // ungeglättete Fingerspitze in Bildschirm-Pixeln
   let points = []; // alle 21 Punkte in Bildschirm-Pixeln (nur fürs Debug-Overlay)
+  let detectedAt = -1; // wann die Hand zuletzt wirklich gesehen wurde (ms)
 
   // Zeichen-FPS: Mittelwert über die letzte Sekunde
   let frameCount = 0;
@@ -44,12 +45,15 @@ export function createHandView({ video, tracker, debug }) {
     seenTimestamp = hand.timestamp;
 
     if (!hand.detected) {
+      // Kurzer Aussetzer (typisch beim schnellen Wischen): alte Stelle behalten.
+      if (smoothed && hand.timestamp - detectedAt <= HAND.dropoutMs) return;
       smoothed = null;
       rawTip = null;
       points = [];
       filter.reset();
       return;
     }
+    detectedAt = hand.timestamp;
     const view = {
       videoWidth: video.videoWidth,
       videoHeight: video.videoHeight,
@@ -111,7 +115,8 @@ export function createHandView({ video, tracker, debug }) {
      */
     update(width, height) {
       update(width, height);
-      return { point: smoothed, time: seenTimestamp };
+      // Zeit der letzten echten Messung: Während eines Aussetzers kommt so nichts Neues an.
+      return { point: smoothed, time: detectedAt };
     },
     /** Nur mit ?debug: Handpunkte und Messwerte. ctx muss in CSS-Pixeln zeichnen. */
     drawDebug(ctx, bladeSpeed) {

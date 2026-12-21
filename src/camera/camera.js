@@ -183,7 +183,7 @@ export function createCamera({ screenParent }) {
       if (window.isSecureContext === false) throw namedError('InsecureContextError');
       if (!navigator.mediaDevices?.getUserMedia) throw namedError('UnsupportedError');
       newStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: CAMERA.width }, height: { ideal: CAMERA.height } },
+        video: { facingMode: 'user', width: { ideal: CAMERA.width }, height: { ideal: CAMERA.height }, frameRate: { ideal: CAMERA.frameRate } },
         audio: false,
       });
     } catch (error) {

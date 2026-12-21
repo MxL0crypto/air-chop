@@ -12,6 +12,9 @@ export const CAMERA = {
   // 640x480 läuft auf Tablets flüssig – mehr Pixel machen das Hand-Tracking nur langsamer.
   width: 640,
   height: 480,
+  // Gewünschte Bilder pro Sekunde. Mehr = kürzere Belichtung, weniger verwischte Hand beim
+  // schnellen Wischen. Kann die Kamera das nicht, nimmt sie ihr Maximum.
+  frameRate: 60,
   // Helligkeit des Kamerabilds im Hintergrund: 1 = normal, 0 = schwarz.
   // Darunter liegt das Spiel; abgedunkelt bleiben Früchte und Klinge gut sichtbar.
   dimBrightness: 0.35,
@@ -24,8 +27,13 @@ export const HAND = {
   // Ab welcher Sicherheit (0–1) eine Hand erkannt bzw. weiterverfolgt wird.
   // Höher = weniger Fehlerkennungen, aber die Hand geht öfter "verloren".
   minDetectionConfidence: 0.5,
-  minPresenceConfidence: 0.5,
-  minTrackingConfidence: 0.5,
+  // Die beiden Werte fürs Weiterverfolgen sind niedriger, damit die (beim Wischen verwischte)
+  // Hand seltener verloren geht.
+  minPresenceConfidence: 0.3,
+  minTrackingConfidence: 0.3,
+  // So kurze Aussetzer der Erkennung werden überbrückt: Die Klinge bleibt und verbindet
+  // die Stelle davor mit der danach (ms).
+  dropoutMs: 180,
   // Zoom: 1 = Kamerabild 1:1 auf dem Bildschirm. 1,25 = die mittleren 80 % des
   // Kamerabilds füllen den Bildschirm (Ecken leichter erreichbar). Zu hoch = Hand zittert stärker.
   zoom: 1,
@@ -34,7 +42,7 @@ export const HAND = {
     // Grundglättung bei ruhigem Finger. Kleiner = ruhiger, aber träger.
     minCutoff: 1.0,
     // Wie schnell die Glättung bei schneller Bewegung nachlässt. Größer = weniger Verzögerung beim Wischen.
-    beta: 0.02,
+    beta: 0.08,
     // Glättung der Geschwindigkeitsmessung (selten ändern).
     dCutoff: 1.0,
   },
@@ -101,7 +109,7 @@ export const FRUIT = {
   // Größte Drehgeschwindigkeit beim Flug (Umdrehungen pro Sekunde).
   maxSpin: 0.5,
   // Trefferfläche im Verhältnis zur Grafik. Größer = leichter zu treffen.
-  hitScale: 1.1,
+  hitScale: 1.25,
 };
 
 // --- Würfe ---
