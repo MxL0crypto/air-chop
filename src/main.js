@@ -1,5 +1,6 @@
 // Einstiegspunkt von Air Chop: verbindet Kamera, Hand-Erkennung, Spiel und Bildschirme.
 // Mit ?test=klinge gibt es statt des Spiels die Zielscheiben zum Ausprobieren.
+// Mit ?test=zen startet direkt der endlose Testmodus.
 // Mit ?debug werden Handpunkte und Messwerte angezeigt.
 
 import { createCamera } from './camera/camera.js';
@@ -11,6 +12,7 @@ import { createGame, startLoop } from './game/game.js';
 import { createClassicMode } from './game/modes/classic.js';
 import { createTimedMode } from './game/modes/timed.js';
 import { createArcadeMode } from './game/modes/arcade.js';
+import { createZenMode } from './game/modes/zen.js';
 import { createScreens } from './ui/screens/screens.js';
 import { GAME } from './config.js';
 
@@ -29,9 +31,10 @@ const tracker = createHandTracker({ video: camera.video });
 const handView = createHandView({ video: camera.video, tracker, debug });
 const blade = createBlade();
 const bladeTest = params.get('test') === 'klinge' ? createBladeTest() : null;
-const game = createGame({
-  modes: { classic: createClassicMode, timed: createTimedMode, arcade: createArcadeMode },
-});
+const zenTest = params.get('test') === 'zen';
+const modes = { classic: createClassicMode, timed: createTimedMode, arcade: createArcadeMode };
+if (zenTest) modes.zen = createZenMode;
+const game = createGame({ modes });
 const screens = createScreens({ parent: screenRoot, game });
 
 // --- Hand-Erkennung laden (startet sofort, parallel zur Kamera) ---
@@ -48,7 +51,10 @@ function updateScreens() {
     modelState === 'error'
       ? 'Die Hand-Erkennung konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.'
       : 'Hand-Erkennung wird geladen …';
-  if (state === 'running' && modelState === 'ready') game.finishLoading();
+  if (state === 'running' && modelState === 'ready' && game.getState() === 'loading') {
+    game.finishLoading();
+    if (zenTest) game.startRound('zen');
+  }
 }
 
 camera.onStateChange(updateScreens);
@@ -103,8 +109,17 @@ startLoop((seconds, now) => {
       bladeTest.draw(ctx, width, height, now, blade);
     }
   } else {
-    // game.update liefert später das "alpha" zum weichen Zeichnen der Objekte (CC-06).
-    game.update(seconds, { handPresent, blocked });
+    game.getMode()?.field?.resize(width, height);
+    const alpha = game.update(seconds, { handPresent, blocked });
+    const field = game.getMode()?.field;
+    const state = game.getState();
+    if (field && (state === 'playing' || state === 'paused')) {
+      if (state === 'playing') field.cut(segments, height);
+      // In der Pause nur blass, damit die Schrift lesbar bleibt.
+      ctx.globalAlpha = state === 'paused' ? 0.25 : 1;
+      field.draw(ctx, height, alpha);
+      ctx.globalAlpha = 1;
+    }
     screens.update(handPresent && !blocked ? sample.point : null, seconds * 1000);
   }
   drawBlade(ctx, blade, now);

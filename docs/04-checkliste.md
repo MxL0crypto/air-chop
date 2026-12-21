@@ -19,7 +19,7 @@
 
 ## Phase 2 – Spielbar
 - [x] CC-05 Spielgerüst
-- [ ] CC-06 Objekte, Würfe & Schneiden
+- [x] CC-06 Objekte, Würfe & Schneiden
 - [ ] CX-02 Obst- & Gemüse-Grafiken
 - [ ] CC-07 Modus Klassisch
 - [ ] CC-08 Zeitmodus

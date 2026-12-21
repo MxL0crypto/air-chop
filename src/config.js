@@ -91,3 +91,49 @@ export const HOVER = {
 
 // Spielversion (wird später z. B. mit Bestenlisten-Einträgen mitgeschickt).
 export const GAME_VERSION = '0.1.0';
+
+// --- Obst & Gemüse ---
+// Alle Längen und Geschwindigkeiten hier in "Bildschirmhöhen" (1 = ganze Höhe),
+// damit sich das Spiel auf jedem Tablet gleich anfühlt.
+export const FRUIT = {
+  // Schwerkraft. Größer = Würfe steigen und fallen schneller (Wurfhöhe bleibt gleich).
+  gravity: 1.1,
+  // Größte Drehgeschwindigkeit beim Flug (Umdrehungen pro Sekunde).
+  maxSpin: 0.5,
+  // Trefferfläche im Verhältnis zur Grafik. Größer = leichter zu treffen.
+  hitScale: 1.1,
+};
+
+// --- Würfe ---
+export const SPAWN = {
+  firstDelay: 0.8, // Sekunden bis zur ersten Welle
+  rampSeconds: 90, // so lange dauert es, bis die volle Schwierigkeit erreicht ist
+  // Jeweils [am Anfang, bei voller Schwierigkeit]:
+  countMin: [1, 2], // wenigste Objekte pro Welle
+  countMax: [2, 5], // meiste Objekte pro Welle
+  pauseSeconds: [2.4, 1.5], // Zeit zwischen zwei Wellen
+  speed: [1, 1.25], // Flugtempo (1 = normal)
+  staggerSeconds: 0.35, // Objekte einer Welle starten bis zu so viel versetzt
+  apexHeight: [0.6, 0.9], // höchster Punkt: Anteil der Bildschirmhöhe (von unten)
+  startRange: [0.15, 0.85], // Startbereich: Anteil der Bildschirmbreite
+  towardCenter: [0.2, 0.8], // so viel vom Weg zur Mitte legt ein Wurf zurück (0–1)
+};
+
+// --- Hälften nach dem Schnitt (Bildschirmhöhen pro Sekunde) ---
+export const HALVES = {
+  keep: 0.4, // so viel vom Schwung der Frucht behalten die Hälften
+  apart: 0.28, // Tempo, mit dem sie auseinanderfliegen
+  push: 0.3, // Schubs in Wischrichtung
+  spin: 0.6, // Drehung (Umdrehungen pro Sekunde)
+};
+
+// --- Saft ---
+export const PARTICLES = {
+  max: 150, // Tropfen und Flecken zusammen (Tablet-Leistung)
+  dropsPerCut: 18,
+  dropSize: [0.006, 0.016], // Radius in Bildschirmhöhen
+  dropSpeed: [0.15, 0.7],
+  dropSeconds: 0.8, // Lebensdauer eines Tropfens
+  stainSeconds: 1.4, // so lange verblasst der Fleck
+  stainOpacity: 0.45,
+};

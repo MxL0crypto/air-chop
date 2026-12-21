@@ -81,7 +81,10 @@ export function createScreens({ parent, game }) {
       }
 
       const mode = game.getMode();
-      if (state === 'playing') {
+      hud.classList.toggle('screen-hud-score', Boolean(mode?.field));
+      if (state === 'playing' && mode.field) {
+        write(hud, `Punkte: ${mode.result().score}`);
+      } else if (state === 'playing') {
         const left = Math.ceil(GAME.placeholderRoundSeconds - mode.result().durationMs / 1000);
         write(hud, `${mode.name} – Proberunde, noch ${Math.max(0, left)} s`);
       } else if (state === 'paused') {
