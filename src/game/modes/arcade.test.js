@@ -9,7 +9,7 @@ import { ARCADE, TIMED } from '../../config.js';
 const { frost, gold, wirbel, interval } = ARCADE.powerups;
 const apple = FRUIT_TYPES.find((type) => type.id === 'apfel');
 const HEIGHT = 800;
-const SWIPE = { from: { x: 0, y: 0.5 * HEIGHT }, to: { x: 1000, y: 0.5 * HEIGHT }, cutId: 1, speed: 2 };
+const SWIPE = { from: { x: 0, y: 0.5 * HEIGHT }, to: { x: 1000, y: 0.5 * HEIGHT }, cutId: 1, speed: 1 }; // scharf, aber zu langsam für "kritisch" (Zufall)
 const noSpawner = { update: () => [] };
 const still = { x: 0.5, y: 0.5, vx: 0, vy: 0, gravity: 1.1, spin: 0 };
 

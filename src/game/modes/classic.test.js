@@ -7,7 +7,7 @@ import { CLASSIC } from '../../config.js';
 
 const apple = FRUIT_TYPES.find((type) => type.id === 'apfel');
 const HEIGHT = 800;
-const SWIPE = { from: { x: 0, y: 0.5 * HEIGHT }, to: { x: 1000, y: 0.5 * HEIGHT }, cutId: 1, speed: 2 };
+const SWIPE = { from: { x: 0, y: 0.5 * HEIGHT }, to: { x: 1000, y: 0.5 * HEIGHT }, cutId: 1, speed: 1 }; // scharf, aber zu langsam für "kritisch" (Zufall)
 const noSpawner = { update: () => [] };
 
 function start() {
