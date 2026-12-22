@@ -119,3 +119,21 @@ describe('game', () => {
     expect(mode.isOver()).toBe(false);
   });
 });
+
+describe('game: Tutorial', () => {
+  const make = (onTutorialEnd) =>
+    createGame({ modes: {}, tutorial: ({ onDone }) => ({ finish: onDone }), onTutorialEnd });
+
+  it('kommt beim ersten Start von selbst und später aus dem Menü', () => {
+    const seen = vi.fn();
+    const game = make(seen);
+    game.finishLoading({ showTutorial: true });
+    expect(game.getState()).toBe('tutorial');
+    game.getMode().finish();
+    expect(game.getState()).toBe('menu');
+    game.startTutorial();
+    game.endTutorial(); // Überspringen
+    expect(game.getState()).toBe('menu');
+    expect(seen).toHaveBeenCalledTimes(2);
+  });
+});

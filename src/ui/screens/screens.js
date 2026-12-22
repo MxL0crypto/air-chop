@@ -7,6 +7,7 @@
 
 import { CLASSIC, TIMED, UI } from '../../config.js';
 import { createHoverButton } from '../hoverButton.js';
+import { TUTORIAL_STEPS } from '../../game/tutorial.js';
 import { BRAND_MELON, BRAND_ORANGE, MENU_STREAK, fromMarkup, icon } from '../art.js';
 import { TEXTS } from '../texte.js';
 import frostIcon from '../../assets/sprites/hud/frost-icon.svg';
@@ -87,7 +88,7 @@ function createMenu({ game, storage, onShowCamera }) {
     return button;
   };
   const extraButtons = MENU_EXTRAS.map((extra) => soon(extra.id, extra.icon));
-  const tutorial = soon('tutorial', 'play');
+  const tutorial = createHoverButton({ label: TEXTS.menu.tutorial, icon: 'play', onClick: () => game.startTutorial() });
 
   const cameraSwitch = createHoverButton({
     label: TEXTS.menu.showCamera,
@@ -117,6 +118,68 @@ function createMenu({ game, storage, onShowCamera }) {
     enter() {
       const { highscores } = storage.get();
       for (const [id, record] of Object.entries(records)) record.textContent = TEXTS.menu.record(highscores[id]);
+    },
+  };
+}
+
+// --- Tutorial ----------------------------------------------------------------
+// Frucht, Bombe und Kreise zeichnet die Canvas (game/tutorial.js), hier stehen die Texte.
+function createTutorialScreen({ game }) {
+  const element = el('section', 'screen screen-tutorial');
+  const head = el('div');
+  const count = el('span', 'tutorial-step');
+  const title = el('h2', 'screen-title');
+  // Schmaler als der Bildschirm, damit lange Überschriften nicht an "Überspringen" stoßen.
+  title.style.cssText = 'max-width: 54cqw; margin-inline: auto; text-wrap: balance';
+  head.append(count, title);
+  const hand = icon('hand', 'icon tutorial-target');
+  const check = icon('check', 'icon tutorial-target is-ready');
+  const text = el('p', 'screen-text');
+  text.setAttribute('aria-live', 'polite');
+  const skip = createHoverButton({ label: TEXTS.tutorial.skip, onClick: () => game.endTutorial() });
+  // In der Ecke, damit er beim Üben nicht im Weg ist.
+  Object.assign(skip.element.style, { position: 'absolute', top: '3cqh', right: '2cqw' });
+  element.append(head, hand, check, text, skip.element);
+
+  // Die gezeichnete Hand wischt beim Probe-Schnitt unter der Frucht hin und her.
+  let swipe;
+  let shown;
+  function animate(step) {
+    swipe?.cancel();
+    swipe = undefined;
+    if (step !== 'cut' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    swipe = hand.animate?.(
+      [{ transform: 'translate(-160%, -50%)' }, { transform: 'translate(60%, -50%)' }],
+      { duration: 1100, iterations: Infinity, easing: 'ease-in-out' },
+    );
+  }
+
+  return {
+    element,
+    buttons: [skip],
+    enter() {
+      shown = undefined;
+    },
+    update(tutorial) {
+      const { step, number, ready, tips, tooSlow, bombHit } = tutorial.view();
+      const texts = TEXTS.tutorial[step];
+      if (step !== shown) {
+        shown = step;
+        // Kleinere Hand beim Wischen, tiefer als die Frucht.
+        Object.assign(hand.style, step === 'cut' ? { top: '69%', height: '18cqh', width: '18cqh' } : { top: '', height: '', width: '' });
+        animate(step);
+      }
+      write(count, TEXTS.tutorial.stepOf(number, TUTORIAL_STEPS.length));
+      write(title, texts.title);
+      let line = texts.text;
+      if (ready) line = texts.done;
+      else if (tips) line = texts.tips;
+      else if (tooSlow) line = texts.tooSlow;
+      else if (bombHit) line = texts.hit;
+      write(text, line);
+      // SVGs kennen das Attribut "hidden" nicht als Eigenschaft, darum über toggleAttribute.
+      hand.toggleAttribute('hidden', !((step === 'hand' && !ready) || (step === 'cut' && !ready)));
+      check.toggleAttribute('hidden', !(step === 'done' || (step === 'hand' && ready)));
     },
   };
 }
@@ -320,6 +383,7 @@ function createGameOver({ game }) {
 export function createScreens({ parent, game, storage, onShowCamera }) {
   const screens = {
     menu: createMenu({ game, storage, onShowCamera }),
+    tutorial: createTutorialScreen({ game }),
     playing: createHud(),
     paused: createPause({ game }),
     gameover: createGameOver({ game }),

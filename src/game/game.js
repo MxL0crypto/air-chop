@@ -1,7 +1,7 @@
 // =============================================================================
 // Spielgerüst: Zustände und Spielschleife
 // -----------------------------------------------------------------------------
-//   loading → tutorial → menu → playing ⇄ paused → gameover → menu
+//   loading → (tutorial →) menu → playing ⇄ paused → gameover → menu
 //
 // Die Physik läuft in festen Zeitschritten (GAME.physicsStep), damit das Spiel
 // auf langsamen und schnellen Geräten gleich schwer ist. Gezeichnet wird mit
@@ -16,8 +16,10 @@ import { GAME } from '../config.js';
  *           onRoundEnd?: (result: object) => object }} options
  *        modes: je Kennung eine Funktion, die eine frische Runde des Modus baut
  *        onRoundEnd: wird genau einmal je beendeter Runde gerufen (z. B. Rekord speichern)
+ *        tutorial: baut ein frisches Tutorial (bekommt onDone)
+ *        onTutorialEnd: wird gerufen, wenn es geschafft oder übersprungen ist
  */
-export function createGame({ modes, settings = GAME, onRoundEnd = () => null }) {
+export function createGame({ modes, tutorial, settings = GAME, onRoundEnd = () => null, onTutorialEnd = () => {} }) {
   let summary = null; // was onRoundEnd zur letzten Runde zurückgab
   let state = 'loading';
   let mode = null;
@@ -44,6 +46,19 @@ export function createGame({ modes, settings = GAME, onRoundEnd = () => null }) 
     countdownMs = 0;
     handGoneMs = 0;
     state = 'paused';
+  }
+
+  function startTutorial() {
+    if (state !== 'menu' || !tutorial) return;
+    mode = tutorial({ onDone: endTutorial });
+    state = 'tutorial';
+  }
+
+  function endTutorial() {
+    if (state !== 'tutorial') return;
+    mode = null;
+    state = 'menu';
+    onTutorialEnd();
   }
 
   // Rechnet die Physik in festen Schritten nach.
@@ -78,12 +93,15 @@ export function createGame({ modes, settings = GAME, onRoundEnd = () => null }) 
 
   return {
     startRound,
+    startTutorial,
+    /** Tutorial geschafft oder übersprungen: ins Hauptmenü. */
+    endTutorial,
     pause,
-    /** Alles Nötige ist geladen. Das Tutorial ist noch ein Platzhalter. */
-    finishLoading() {
+    /** Alles Nötige ist geladen. Beim allerersten Start kommt zuerst das Tutorial. */
+    finishLoading({ showTutorial = false } = {}) {
       if (state !== 'loading') return;
-      state = 'tutorial';
-      state = 'menu'; // Platzhalter: Tutorial kommt in CC-12 und geht dann selbst ins Menü
+      state = 'menu';
+      if (showTutorial) startTutorial();
     },
     /** Dieselbe Runde nochmal (nur vom Endbildschirm). */
     retry() {

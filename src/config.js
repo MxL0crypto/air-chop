@@ -103,6 +103,21 @@ export const UI = {
   pauseHintMs: 4000, // so lange steht der Pause-Hinweis unten im Spiel
 };
 
+// --- Tutorial ---
+export const TUTORIAL = {
+  handMs: 1000, // so lange muss die Hand zu sehen sein
+  tipsAfterMs: 8000, // ohne erkannte Hand erscheinen dann die Tipps
+  aimMs: 1000, // so lange muss der Finger im Ziel-Kreis bleiben
+  graceMs: 200, // so kurze Aussetzer zählen nicht als Unterbrechung
+  slowHintMs: 300, // so lange langsam auf der Frucht → "Schneller wischen!"
+  bombMs: 3000, // so lange die Bombe nicht treffen
+  retryMs: 1500, // nach einem Bombentreffer kommt sie so viel später wieder
+  successMs: 1200, // so lange bleibt ein geschaffter Schritt noch stehen
+  doneMs: 3000, // so lange steht "Geschafft!", dann geht es ins Menü
+  target: { x: 0.7, y: 0.5, radius: 0.1 }, // Ziel-Kreis: Anteil Breite/Höhe, Radius in Bildschirmhöhen
+  objectY: 0.52, // Höhe von Probe-Frucht und Bombe (0 = oben, 1 = unten)
+};
+
 // Spielversion (wird später z. B. mit Bestenlisten-Einträgen mitgeschickt).
 export const GAME_VERSION = '0.1.0';
 

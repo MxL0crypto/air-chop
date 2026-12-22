@@ -22,6 +22,38 @@ export const TEXTS = {
     back: 'Menü',
   },
 
+  tutorial: {
+    stepOf: (number, total) => `${number} von ${total}`,
+    skip: 'Überspringen',
+    hand: {
+      title: 'Zeig deine Hand',
+      text: 'Halte deine Hand vor die Kamera.',
+      tips: 'Tipps: mehr Licht · 50–80 cm Abstand · ganze Hand ins Bild · Tablet quer und stabil aufstellen',
+      done: 'Super, ich sehe dich!',
+    },
+    aim: {
+      title: 'Ziele mit dem Zeigefinger',
+      text: 'Bewege den Finger langsam in den Kreis und halte ihn dort.',
+      done: 'Treffer!',
+    },
+    cut: {
+      title: 'Wisch schnell durch!',
+      text: 'Schneide den Apfel mit einem schnellen Wisch.',
+      tooSlow: 'Schneller wischen!',
+      done: 'Sauber geschnitten!',
+    },
+    bomb: {
+      title: 'Bomben nicht treffen!',
+      text: 'Warte drei Sekunden, ohne die Bombe zu berühren.',
+      hit: 'Ups! Kein Problem, versuch es nochmal.',
+      done: 'Genau so!',
+    },
+    done: {
+      title: 'Geschafft!',
+      text: 'Jetzt geht es ins Hauptmenü.',
+    },
+  },
+
   hud: {
     score: 'Punkte',
     time: 'Zeit',

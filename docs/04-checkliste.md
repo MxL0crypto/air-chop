@@ -30,7 +30,7 @@
 ## Phase 3 – Rund machen
 - [x] CX-04 Menüs & HUD gestalten
 - [x] CC-11 Menüs, HUD & Luft-Bedienung
-- [ ] CC-12 Tutorial & Kamera-Check
+- [x] CC-12 Tutorial & Kamera-Check
 - [ ] CC-13 Online-Bestenliste (Supabase)
 - [ ] CD-02 Logo, Icon & Belohnungs-Bildschirme
 - [ ] CX-05 Klingen-Skins & Erfolgs-Abzeichen

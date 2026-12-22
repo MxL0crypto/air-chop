@@ -13,6 +13,7 @@ import { createClassicMode } from './game/modes/classic.js';
 import { createTimedMode } from './game/modes/timed.js';
 import { createArcadeMode } from './game/modes/arcade.js';
 import { createZenMode } from './game/modes/zen.js';
+import { createTutorial } from './game/tutorial.js';
 import { createScreens } from './ui/screens/screens.js';
 import { createStorage } from './services/storage.js';
 import { recordRound } from './game/scoring.js';
@@ -41,7 +42,15 @@ const zenTest = params.get('test') === 'zen';
 const modes = { classic: createClassicMode, timed: createTimedMode, arcade: createArcadeMode };
 if (zenTest) modes.zen = createZenMode;
 const storage = createStorage();
-const game = createGame({ modes, onRoundEnd: (result) => recordRound(storage, result) });
+const game = createGame({
+  modes,
+  tutorial: createTutorial,
+  onRoundEnd: (result) => recordRound(storage, result),
+  onTutorialEnd: () =>
+    storage.update((data) => {
+      data.tutorialSeen = true;
+    }),
+});
 // Ausgeblendet wird nur optisch: Die Hand-Erkennung sieht das Bild weiter.
 function showCamera(show) {
   camera.video.style.opacity = show ? '' : '0';
@@ -66,7 +75,8 @@ function updateScreens() {
   message.textContent = failed ? TEXTS.loading.modelError : TEXTS.loading.model;
   loading.replaceChildren(message);
   if (state === 'running' && modelState === 'ready' && game.getState() === 'loading') {
-    game.finishLoading();
+    // Die Testseiten (?test=…) überspringen das Tutorial.
+    game.finishLoading({ showTutorial: !storage.get().tutorialSeen && !zenTest && !bladeTest });
     if (zenTest) game.startRound('zen');
   }
 }
@@ -127,6 +137,24 @@ startLoop((seconds, now) => {
     const alpha = game.update(seconds, { handPresent, blocked });
     const field = game.getMode()?.field;
     const state = game.getState();
+    if (state === 'tutorial') {
+      const tutorial = game.getMode();
+      if (!blocked) {
+        tutorial.update(Math.min(seconds, GAME.maxFrameSeconds) * 1000, {
+          point: handPresent ? sample.point : null,
+          segments,
+          sharp: blade.isSharp(),
+          cutId: blade.getCutId(),
+          width,
+          height,
+        });
+      }
+      // Am Ende des Tutorials ist hier schon das Menü dran.
+      if (game.getState() === 'tutorial') {
+        tutorial.draw(ctx, width, height);
+        tutorial.field.draw(ctx, height, 1);
+      }
+    }
     if (field && (state === 'playing' || state === 'paused')) {
       if (state === 'playing') field.cut(segments, height, blade.isSharp() ? blade.getCutId() : null);
       // In der Pause nur blass, damit die Schrift lesbar bleibt.
