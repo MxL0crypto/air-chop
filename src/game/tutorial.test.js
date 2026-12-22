@@ -66,6 +66,15 @@ describe('tutorial', () => {
     expect(tutorial.field.getFruits()).toHaveLength(1);
   });
 
+  it('kommt nach einem Bombentreffer auch bei krummen Bildzeiten weiter', () => {
+    const { tutorial, run, toBomb } = setup();
+    toBomb();
+    run(50, { segments: SWIPE, sharp: true, cutId: 2 });
+    run(TUTORIAL.retryMs + 20); // die Wartezeit läuft ins Minus
+    run(TUTORIAL.bombMs + 100, { point: { x: 10, y: 10 } });
+    expect(tutorial.view()).toMatchObject({ step: 'bomb', ready: true });
+  });
+
   it('läuft bis zum Ende durch und meldet sich genau einmal', () => {
     const { tutorial, onDone, run, next, toBomb } = setup();
     toBomb();

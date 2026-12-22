@@ -26,9 +26,10 @@ const MODEL_PATH = `${BASE}models/hand_landmarker.task`;
 const EMPTY = { detected: false, landmarks: [], tip: null, timestamp: 0, score: 0 };
 
 /**
- * @param {{ video: HTMLVideoElement }} options
+ * @param {{ video: HTMLVideoElement, onError?: () => void }} options
+ *        onError: die Erkennung ist nach dem Laden endgültig ausgefallen
  */
-export function createHandTracker({ video }) {
+export function createHandTracker({ video, onError = () => {} }) {
   let landmarker = null;
   let delegate = null; // 'GPU' | 'CPU' – was tatsächlich läuft
   let fileset = null;
@@ -38,6 +39,13 @@ export function createHandTracker({ video }) {
   let lastTimestamp = 0; // MediaPipe verlangt streng steigende Zeitstempel
   let detectionTimes = []; // Zeitpunkte der letzten Erkennungen (für "pro Sekunde")
   let busy = false;
+  let failures = 0; // Fehler beim Erkennen direkt hintereinander
+
+  function giveUp(message, error) {
+    console.error(message, error);
+    running = false;
+    onError();
+  }
 
   async function create(wantedDelegate) {
     return HandLandmarker.createFromOptions(fileset, {
@@ -100,15 +108,16 @@ export function createHandTracker({ video }) {
     busy = true;
     try {
       detect(now);
+      failures = 0;
     } catch (error) {
       if (delegate === 'GPU') {
         // GPU startete, scheitert aber beim Erkennen: einmalig auf CPU umbauen.
         console.warn('Hand-Erkennung: GPU-Fehler beim Erkennen, wechsle auf CPU.', error);
         landmarker.close();
         landmarker = null;
-        createWithFallback(true).catch((e) => console.error('Hand-Erkennung: CPU geht auch nicht.', e));
-      } else {
-        console.error('Hand-Erkennung: Fehler beim Erkennen.', error);
+        createWithFallback(true).catch((e) => giveUp('Hand-Erkennung: CPU geht auch nicht.', e));
+      } else if (++failures === HAND.maxFailures) {
+        giveUp('Hand-Erkennung: Fehler beim Erkennen.', error);
       }
       latest = EMPTY;
     }

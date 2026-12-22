@@ -20,7 +20,7 @@ import { createLeaderboard } from './services/leaderboard.js';
 import { createRewards } from './services/rewards.js';
 import { activeSkin } from './services/skins.js';
 import { createSkinParticles } from './game/skinParticles.js';
-import { BLADE, GAME, PARTICLES } from './config.js';
+import { BLADE, GAME, PARTICLES, UI } from './config.js';
 import { createLogo, installSymbols } from './ui/art.js';
 import { loadSprites } from './game/sprites.js';
 import { quality } from './game/quality.js';
@@ -48,7 +48,13 @@ const appUpdate = createAppUpdate({ enabled: import.meta.env.PROD });
 // Kamera: Start-/Fehler-Bildschirm erscheint im Overlay, das Overlay (mit Titel)
 // verschwindet, sobald das Kamerabild läuft.
 const camera = createCamera({ screenParent: overlay });
-const tracker = createHandTracker({ video: camera.video });
+const tracker = createHandTracker({
+  video: camera.video,
+  onError: () => {
+    modelState = 'error';
+    updateScreens();
+  },
+});
 const handView = createHandView({ video: camera.video, tracker, debug });
 const blade = createBlade();
 const bladeTest = params.get('test') === 'klinge' ? createBladeTest() : null;
@@ -96,7 +102,20 @@ const loadingLabel = document.createElement('p');
 const loadingTrack = document.createElement('div');
 loadingTrack.className = 'loading-track';
 loadingTrack.setAttribute('role', 'progressbar');
-loading.append(createLogo(), loadingLabel, loadingTrack);
+// Ohne Hand-Erkennung gibt es keine Luft-Knöpfe: Dieser Knopf wird angetippt.
+const reloadButton = document.createElement('button');
+reloadButton.type = 'button';
+reloadButton.className = 'camera-button';
+reloadButton.textContent = TEXTS.update.reload;
+reloadButton.style.pointerEvents = 'auto';
+reloadButton.hidden = true;
+reloadButton.addEventListener('click', () => location.reload());
+loading.append(createLogo(), loadingLabel, loadingTrack, reloadButton);
+let slowLoad = false;
+setTimeout(() => {
+  slowLoad = true;
+  updateScreens();
+}, UI.slowLoadMs);
 let spriteShare = 0; // 0–1
 
 function showProgress() {
@@ -118,6 +137,7 @@ function updateScreens() {
   if (failed) loadingLabel.setAttribute('role', 'alert');
   loadingLabel.textContent = failed ? TEXTS.loading.modelError : TEXTS.loading.model;
   loadingTrack.hidden = failed;
+  reloadButton.hidden = !(failed || slowLoad);
   showProgress();
   if (state === 'running' && loaded && game.getState() === 'loading') {
     // Die Testseiten (?test=…) überspringen das Tutorial.

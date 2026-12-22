@@ -132,7 +132,10 @@ export function createTutorial({ onDone, settings = TUTORIAL }) {
         slow = touching ? slow + ms : 0;
         if (slow >= settings.slowHintMs) tooSlow = true;
       } else if (retry > 0) {
-        if ((retry -= ms) <= 0) addBomb();
+        if ((retry -= ms) <= 0) {
+          retry = 0; // sonst zählt die Zeit nach einem Treffer nie mehr
+          addBomb();
+        }
       } else {
         field.cut(segments, height, sharp ? cutId : null);
         // Die Zeit läuft nur mit sichtbarer Hand, sonst wäre Wegnehmen schon bestanden.

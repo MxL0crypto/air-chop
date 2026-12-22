@@ -13,6 +13,8 @@ import { SKINS, isUnlocked } from './skins.js';
 export function createRewards(storage, onUnlock = () => {}) {
   let round = []; // alles, was in der laufenden Runde dazukam
 
+  let checked = ''; // zuletzt geprüfter Stand
+
   const freeSkins = () => {
     const data = storage.get();
     return SKINS.filter((skin) => isUnlocked(skin, data));
@@ -37,10 +39,15 @@ export function createRewards(storage, onUnlock = () => {}) {
   return {
     start() {
       round = [];
+      checked = '';
     },
     /** Während der Runde: was sofort geht (z. B. "Erster Schnitt"). */
     check(result) {
       if (!result.fruits) return;
+      // Wird in jedem Bild gerufen: nur bei neuem Stand den Speicher lesen.
+      const state = JSON.stringify({ ...result, durationMs: 0 });
+      if (state === checked) return;
+      checked = state;
       collect((earn) => earn(checkAchievements(storage, result)));
     },
     /** Rundenende: Erfolge prüfen, Rekord und Gesamtzähler speichern. */

@@ -24,6 +24,8 @@ export const CAMERA = {
 export const HAND = {
   // Wie viele Hände gleichzeitig erkannt werden. 1 ist am schnellsten.
   numHands: 1,
+  // Scheitert die Erkennung so oft hintereinander, erscheint die Fehlermeldung mit "Neu laden".
+  maxFailures: 30,
   // Ab welcher Sicherheit (0–1) eine Hand erkannt bzw. weiterverfolgt wird.
   // Höher = weniger Fehlerkennungen, aber die Hand geht öfter "verloren".
   minDetectionConfidence: 0.5,
@@ -125,6 +127,7 @@ export const HOVER = {
 
 // --- Menüs und Spielanzeige ---
 export const UI = {
+  slowLoadMs: 30000, // lädt es länger, erscheint der Knopf "Neu laden"
   transitionMs: 220, // weiches Einblenden der Spielanzeige (wie --duration-interface)
   pressMs: 90, // so lange sieht ein geklickter Knopf gedrückt aus
   toastMs: 3000, // so lange steht eine Erfolgs-Meldung oben
