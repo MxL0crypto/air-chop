@@ -18,8 +18,9 @@ if (!existsSync(from)) {
 }
 
 mkdirSync(to, { recursive: true });
-// Die "_module_"-Variante lädt das Spiel nie (ca. 7 MB weniger online).
-const files = readdirSync(from).filter((name) => name.startsWith('vision_wasm_') && !name.includes('_module_'));
+// Beide Varianten: "_module_" braucht der Web Worker, die andere ist der Ersatz ohne Worker.
+// Jedes Gerät lädt nur eine davon.
+const files = readdirSync(from).filter((name) => name.startsWith('vision_wasm_'));
 if (files.length === 0) {
   console.error('Keine vision_wasm_*-Dateien gefunden – hat sich das MediaPipe-Paket geändert?');
   process.exit(1);

@@ -4,8 +4,8 @@ import { defineConfig } from 'vite';
 
 // Große Dateien der Hand-Erkennung: eigener Zwischenspeicher, der Spiel-Updates überlebt.
 const MEDIA = [
-  'mediapipe/wasm/vision_wasm_internal.js',
-  'mediapipe/wasm/vision_wasm_internal.wasm',
+  'mediapipe/wasm/vision_wasm_module_internal.js',
+  'mediapipe/wasm/vision_wasm_module_internal.wasm',
   'models/hand_landmarker.task',
 ];
 
@@ -51,4 +51,5 @@ export default defineConfig({
   // Darum beginnen alle Pfade mit /air-chop/.
   base: '/air-chop/',
   plugins: [serviceWorker()],
+  worker: { format: 'es' }, // die Hand-Erkennung läuft als Modul-Worker
 });

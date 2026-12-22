@@ -20,7 +20,7 @@ import { createLeaderboard } from './services/leaderboard.js';
 import { createRewards } from './services/rewards.js';
 import { activeSkin } from './services/skins.js';
 import { createSkinParticles } from './game/skinParticles.js';
-import { BLADE, GAME, PARTICLES, UI } from './config.js';
+import { BLADE, CAMERA, GAME, PARTICLES, UI } from './config.js';
 import { createLogo, installSymbols } from './ui/art.js';
 import { loadSprites } from './game/sprites.js';
 import { quality } from './game/quality.js';
@@ -78,7 +78,7 @@ const game = createGame({
 });
 // Ausgeblendet wird nur optisch: Die Hand-Erkennung sieht das Bild weiter.
 function showCamera(show) {
-  camera.video.style.opacity = show ? '' : '0';
+  camera.video.style.opacity = show ? CAMERA.dimBrightness : 0;
 }
 showCamera(storage.get().settings.showCamera);
 const screens = createScreens({
@@ -183,7 +183,7 @@ document.addEventListener('visibilitychange', () => {
 // --- Zeichenfläche ---
 // Canvas an die Fenstergröße anpassen (scharf auf Retina-Bildschirmen, höchstens 2-fach).
 function resizeCanvas() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const ratio = Math.min(window.devicePixelRatio || 1, GAME.maxPixelRatio);
   canvas.width = Math.round(window.innerWidth * ratio);
   canvas.height = Math.round(window.innerHeight * ratio);
 }

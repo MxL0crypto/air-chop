@@ -68,7 +68,8 @@ export function createCamera({ screenParent }) {
   video.setAttribute('autoplay', '');
   video.muted = true; // auch als Property setzen, iOS beachtet nur diese zuverlässig
   video.setAttribute('muted', '');
-  video.style.filter = `brightness(${CAMERA.dimBrightness})`;
+  // Abdunkeln über die Deckkraft: viel billiger als ein CSS-Filter auf jedem Videobild.
+  video.style.opacity = CAMERA.dimBrightness;
   document.body.prepend(video);
 
   // --- Hochkant-Hinweis (Anzeige per CSS-Media-Query "orientation: portrait") ---

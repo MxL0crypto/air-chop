@@ -103,6 +103,8 @@ export const BLADE_TEST = {
 
 // --- Spielablauf ---
 export const GAME = {
+  // Höchste Zeichen-Auflösung (Vielfaches der CSS-Pixel). Kleiner = flüssiger, aber unschärfer.
+  maxPixelRatio: 1.5,
   // Fester Zeitschritt der Physik in Sekunden (1/120 = 120 Schritte pro Sekunde).
   physicsStep: 1 / 120,
   // Längstes Bild, das nachgerechnet wird (Sekunden). Verhindert Sprünge nach einem Ruckler.

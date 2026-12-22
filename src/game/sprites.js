@@ -5,7 +5,7 @@
 // Größe in ein Bitmap umgewandelt.
 // =============================================================================
 
-import { BOMB } from '../config.js';
+import { BOMB, GAME } from '../config.js';
 import { drawBombShape } from './entities/bomb.js';
 import { POWERUP_TYPES, drawPowerupShape } from './entities/powerup.js';
 import { BOMB_TYPE } from './entities/bomb.js';
@@ -26,17 +26,18 @@ if (typeof Image !== 'undefined') {
 
 const ready = (sprite) => sprite && sprite.image.complete && sprite.image.naturalWidth > 0;
 
-function rasterize(image, size) {
+// readBack: nur fürs Ausmessen. Sonst bleibt das Bild im Grafikspeicher und zeichnet schneller.
+function rasterize(image, size, readBack = false) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
-  canvas.getContext('2d', { willReadFrequently: size === RASTER }).drawImage(image, 0, 0, size, size);
+  canvas.getContext('2d', { willReadFrequently: readBack }).drawImage(image, 0, 0, size, size);
   return canvas;
 }
 
 // Wie groß ist das Motiv im Raster? (längste Seite des nicht durchsichtigen Bereichs, 0–1)
 // So stimmt die Größe im Spiel, egal wie viel Rand die SVG hat.
 function measureExtent(image) {
-  const { data } = rasterize(image, RASTER).getContext('2d').getImageData(0, 0, RASTER, RASTER);
+  const { data } = rasterize(image, RASTER, true).getContext('2d').getImageData(0, 0, RASTER, RASTER);
   let minX = RASTER, minY = RASTER, maxX = -1, maxY = -1;
   for (let y = 0; y < RASTER; y++) {
     for (let x = 0; x < RASTER; x++) {
@@ -50,7 +51,7 @@ function measureExtent(image) {
   return maxX < 0 ? 1 : Math.max(maxX - minX + 1, maxY - minY + 1) / RASTER;
 }
 
-const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
+const pixelRatio = () => Math.min(window.devicePixelRatio || 1, GAME.maxPixelRatio);
 
 // Bitmap eines Sprites in der gebrauchten Größe; wird nur bei neuer Größe neu gebaut.
 function bake(sprite, whole, type, unit) {
