@@ -14,7 +14,7 @@ window.AIRCHOP_STATUS = {
  "CC-11": "approved",
  "CC-12": "approved",
  "CC-13": "approved",
- "CC-14": "review",
+ "CC-14": "approved",
  "CD-01": "approved",
  "CD-02": "approved",
  "CX-01": "approved",
