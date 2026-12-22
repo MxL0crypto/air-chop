@@ -32,7 +32,7 @@
 - [x] CC-11 Menüs, HUD & Luft-Bedienung
 - [x] CC-12 Tutorial & Kamera-Check
 - [x] CC-13 Online-Bestenliste (Supabase)
-- [ ] CD-02 Logo, Icon & Belohnungs-Bildschirme
+- [x] CD-02 Logo, Icon & Belohnungs-Bildschirme
 - [ ] CX-05 Klingen-Skins & Erfolgs-Abzeichen
 - [ ] CX-06 Logo & App-Icons
 - [ ] CC-14 Erfolge & Klingen-Skins
