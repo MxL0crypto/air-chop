@@ -16,6 +16,7 @@ import { createZenMode } from './game/modes/zen.js';
 import { createTutorial } from './game/tutorial.js';
 import { createScreens } from './ui/screens/screens.js';
 import { createStorage } from './services/storage.js';
+import { createLeaderboard } from './services/leaderboard.js';
 import { recordRound } from './game/scoring.js';
 import { GAME } from './config.js';
 import { installSymbols } from './ui/art.js';
@@ -56,7 +57,13 @@ function showCamera(show) {
   camera.video.style.opacity = show ? '' : '0';
 }
 showCamera(storage.get().settings.showCamera);
-const screens = createScreens({ parent: screenRoot, game, storage, onShowCamera: showCamera });
+const screens = createScreens({
+  parent: screenRoot,
+  game,
+  storage,
+  leaderboard: createLeaderboard(),
+  onShowCamera: showCamera,
+});
 
 // --- Hand-Erkennung laden (startet sofort, parallel zur Kamera) ---
 let modelState = 'loading'; // loading | ready | error

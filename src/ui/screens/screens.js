@@ -5,11 +5,12 @@
 // src/styles/ (beides von Codex). Alle Knöpfe sind Luft-Knöpfe.
 // =============================================================================
 
-import { CLASSIC, TIMED, UI } from '../../config.js';
+import { CLASSIC, LEADERBOARD, TIMED, UI } from '../../config.js';
 import { createHoverButton } from '../hoverButton.js';
 import { TUTORIAL_STEPS } from '../../game/tutorial.js';
 import { BRAND_MELON, BRAND_ORANGE, MENU_STREAK, fromMarkup, icon } from '../art.js';
 import { TEXTS } from '../texte.js';
+import { checkName } from '../../services/names.js';
 import frostIcon from '../../assets/sprites/hud/frost-icon.svg';
 import goldIcon from '../../assets/sprites/hud/gold-icon.svg';
 import whirlIcon from '../../assets/sprites/hud/wirbel-icon.svg';
@@ -87,7 +88,11 @@ function createMenu({ game, storage, onShowCamera }) {
     });
     return button;
   };
-  const extraButtons = MENU_EXTRAS.map((extra) => soon(extra.id, extra.icon));
+  const extraButtons = MENU_EXTRAS.map((extra) =>
+    extra.id === 'leaderboard'
+      ? createHoverButton({ label: TEXTS.menu[extra.id], icon: extra.icon, onClick: () => game.openLeaderboard() })
+      : soon(extra.id, extra.icon),
+  );
   const tutorial = createHoverButton({ label: TEXTS.menu.tutorial, icon: 'play', onClick: () => game.startTutorial() });
 
   const cameraSwitch = createHoverButton({
@@ -334,19 +339,113 @@ function createPause({ game }) {
   };
 }
 
+// --- Namenseingabe am Rundenende ------------------------------------------------
+// Hier darf man antippen (man tippt ohnehin), der Luft-Knopf geht auch.
+function createScoreForm({ storage, leaderboard }) {
+  const element = el('form', 'score-form');
+  element.noValidate = true;
+  const label = el('label', '', TEXTS.leaderboard.nameLabel);
+  const input = el('input', 'score-name');
+  Object.assign(input, { type: 'text', maxLength: 16, autocomplete: 'off', spellcheck: false, enterKeyHint: 'send' });
+  input.setAttribute('aria-describedby', 'score-message');
+  label.append(input);
+  const submit = createHoverButton({ label: TEXTS.leaderboard.submit, icon: 'check', className: 'is-confirm', onClick: send });
+  element.append(label, submit.element);
+  // Meldung darunter: Fehler, "Wird eingetragen …" oder die Platzierung.
+  const message = el('p', 'screen-text');
+  message.id = 'score-message';
+  message.setAttribute('role', 'status');
+
+  submit.element.style.pointerEvents = 'auto'; // Luft-Knöpfe ignorieren sonst Berührungen
+  submit.element.addEventListener('click', send);
+  element.addEventListener('submit', (event) => {
+    event.preventDefault();
+    send();
+  });
+
+  let result; // Ergebnis der angezeigten Runde
+  let round = 0; // späte Antworten einer alten Runde werden verworfen
+  let busy = false;
+  let done = false;
+
+  function say(text, isError = false) {
+    message.className = isError ? 'error-message' : 'screen-text';
+    message.textContent = text;
+    message.hidden = !text;
+  }
+
+  async function send() {
+    if (busy || done || !result) return;
+    const { name, problem } = checkName(input.value);
+    input.setAttribute('aria-invalid', String(problem !== null));
+    if (problem) {
+      say(problem === 'blocked' ? TEXTS.leaderboard.nameBlocked : TEXTS.leaderboard.nameFormat, true);
+      return;
+    }
+    const current = round;
+    const { mode, score, durationMs } = result;
+    busy = true;
+    input.blur(); // Bildschirmtastatur schließen
+    say(TEXTS.leaderboard.saving);
+    storage.update((data) => {
+      data.nickname = name;
+    });
+    try {
+      await leaderboard.save({ mode, name, score, durationMs });
+    } catch (error) {
+      console.warn('Eintragen fehlgeschlagen.', error);
+      if (current === round) {
+        busy = false;
+        say(TEXTS.leaderboard.offline, true);
+      }
+      return;
+    }
+    // Ab hier ist der Eintrag gespeichert: nie ein zweites Mal senden.
+    if (current !== round) return;
+    done = true;
+    element.hidden = true;
+    say(TEXTS.leaderboard.saved);
+    try {
+      const rank = await leaderboard.rank(mode, score, 'week');
+      if (current === round) say(TEXTS.leaderboard.rank(rank));
+    } catch (error) {
+      console.warn('Platzierung nicht abrufbar.', error);
+    }
+  }
+
+  return {
+    element,
+    message,
+    button: submit,
+    /** Solange getippt wird, sollen die Luft-Knöpfe nichts auslösen. */
+    isTyping: () => document.activeElement === input,
+    /** Neue Runde zu Ende. Eingetragen wird nur, wenn es Punkte gab. */
+    open(next) {
+      round++;
+      result = next;
+      busy = false;
+      done = false;
+      input.blur();
+      input.value = storage.get().nickname;
+      input.removeAttribute('aria-invalid');
+      element.hidden = !(next.score > 0 && ['classic', 'timed', 'arcade'].includes(next.mode));
+      say('');
+    },
+  };
+}
+
 // --- Rundenende ----------------------------------------------------------------
-function createGameOver({ game }) {
+function createGameOver({ game, storage, leaderboard }) {
   const element = el('section', 'screen screen-gameover');
   const title = el('h2', 'screen-title');
   const score = el('p', 'screen-final-score');
   const newRecord = el('p', 'screen-record');
   newRecord.append(icon('cup'), TEXTS.gameover.newRecord);
   const record = el('p', 'screen-text');
-  // Plätze für später: neue Erfolge und die Namenseingabe (CC-13).
+  // Platz für später: neue Erfolge.
   const achievements = el('p', 'new-achievement');
   achievements.hidden = true;
-  const scoreForm = el('div', 'score-form');
-  scoreForm.hidden = true;
+  const form = createScoreForm({ storage, leaderboard });
 
   const retry = createHoverButton({
     label: TEXTS.gameover.retry,
@@ -357,11 +456,12 @@ function createGameOver({ game }) {
   const menu = createHoverButton({ label: TEXTS.menu.back, icon: 'back', onClick: () => game.toMenu() });
   const row = el('div', 'air-buttons');
   row.append(retry.element, menu.element);
-  element.append(title, score, newRecord, record, achievements, scoreForm, row);
+  element.append(title, score, newRecord, record, achievements, form.element, form.message, row);
 
   return {
     element,
-    buttons: [retry, menu],
+    buttons: [retry, menu, form.button],
+    isTyping: form.isTyping,
     enter() {
       const mode = game.getMode();
       const summary = game.getSummary();
@@ -370,7 +470,116 @@ function createGameOver({ game }) {
       newRecord.hidden = !summary?.isRecord;
       record.hidden = !summary || summary.isRecord;
       if (summary) record.textContent = TEXTS.gameover.record(mode.name, summary.highscore);
+      form.open(mode.result());
     },
+  };
+}
+
+// --- Bestenliste ---------------------------------------------------------------
+function createLeaderboardScreen({ game, storage, leaderboard }) {
+  const element = el('section', 'screen screen-leaderboard');
+  const back = createHoverButton({ label: TEXTS.menu.back, icon: 'back', onClick: () => game.toMenu() });
+  const head = el('div', 'collection-head');
+  head.append(el('h2', 'screen-title', TEXTS.leaderboard.title), back.element);
+
+  const selected = { mode: 'classic', period: 'week' };
+  const tabButtons = [];
+  function tabList(key, labelFor) {
+    const list = el('div');
+    list.setAttribute('role', 'tablist');
+    for (const [value, label] of Object.entries(labelFor)) {
+      const tab = createHoverButton({
+        label,
+        onClick: () => {
+          selected[key] = value;
+          load();
+        },
+      });
+      tab.element.setAttribute('role', 'tab');
+      tabButtons.push({ tab, key, value });
+      list.append(tab.element);
+    }
+    return list;
+  }
+  const { classic, timed, arcade } = TEXTS.modes;
+  const tabs = el('div', 'score-tabs');
+  tabs.append(tabList('mode', { classic, timed, arcade }), tabList('period', TEXTS.leaderboard.periods));
+
+  const list = el('ol', 'score-list');
+  const message = el('p', 'screen-text');
+  message.setAttribute('role', 'status');
+  const hint = el('p', 'screen-text', TEXTS.leaderboard.keepPlaying);
+  const reload = createHoverButton({ label: TEXTS.leaderboard.reload, icon: 'retry', className: 'is-primary', onClick: load });
+  const reloadRow = el('div', 'air-buttons');
+  reloadRow.append(reload.element);
+
+  const previous = createHoverButton({ label: TEXTS.leaderboard.back, icon: 'back', onClick: () => show(page - 1) });
+  const next = createHoverButton({ label: TEXTS.leaderboard.next, icon: 'next', className: 'is-primary', onClick: () => show(page + 1) });
+  const position = el('span');
+  const pager = el('div', 'pager');
+  pager.append(previous.element, position, next.element);
+  element.append(head, tabs, list, message, hint, reloadRow, pager);
+
+  let entries = [];
+  let page = 0;
+  let request = 0; // nur die Antwort auf die neueste Anfrage zählt
+
+  // Was gerade zu sehen ist: die Liste oder eine Meldung (mit Wiederholen-Knopf).
+  function view(text, offline = false) {
+    message.textContent = text;
+    message.className = offline ? 'error-message' : 'screen-text';
+    message.hidden = !text;
+    list.hidden = pager.hidden = Boolean(text);
+    hint.hidden = reloadRow.hidden = !offline;
+  }
+
+  function lock(button, locked) {
+    button.element.classList.toggle('is-locked', locked);
+    button.element.setAttribute('aria-disabled', String(locked));
+  }
+
+  function show(wanted) {
+    const size = LEADERBOARD.pageSize;
+    const pages = Math.max(1, Math.ceil(entries.length / size));
+    page = Math.min(Math.max(wanted, 0), pages - 1);
+    const own = storage.get().nickname.toLowerCase();
+    list.replaceChildren(
+      ...entries.slice(page * size, (page + 1) * size).map((entry, i) => {
+        const row = el('li', 'score-row');
+        row.append(el('span', 'score-rank', `${page * size + i + 1}.`), entry.name);
+        if (own && entry.name.toLowerCase() === own) {
+          row.classList.add('is-own');
+          row.append(el('span', 'own-label', TEXTS.leaderboard.you));
+        }
+        row.append(el('span', 'score-points', String(entry.score)));
+        return row;
+      }),
+    );
+    position.textContent = TEXTS.leaderboard.page(page + 1, pages);
+    lock(previous, page === 0);
+    lock(next, page === pages - 1);
+  }
+
+  async function load() {
+    const current = ++request;
+    for (const { tab, key, value } of tabButtons) tab.element.setAttribute('aria-selected', String(selected[key] === value));
+    view(TEXTS.leaderboard.loading);
+    try {
+      const data = await leaderboard.top(selected.mode, selected.period);
+      if (current !== request) return;
+      entries = data;
+      show(0);
+      view(entries.length ? '' : TEXTS.leaderboard.empty);
+    } catch (error) {
+      console.warn('Bestenliste nicht abrufbar.', error);
+      if (current === request) view(TEXTS.leaderboard.offline, true);
+    }
+  }
+
+  return {
+    element,
+    buttons: [back, ...tabButtons.map(({ tab }) => tab), previous, next, reload],
+    enter: load,
   };
 }
 
@@ -378,15 +587,17 @@ function createGameOver({ game }) {
  * @param {{ parent: HTMLElement,
  *           game: ReturnType<typeof import('../../game/game.js').createGame>,
  *           storage: ReturnType<typeof import('../../services/storage.js').createStorage>,
+ *           leaderboard: ReturnType<typeof import('../../services/leaderboard.js').createLeaderboard>,
  *           onShowCamera: (show: boolean) => void }} options
  */
-export function createScreens({ parent, game, storage, onShowCamera }) {
+export function createScreens({ parent, game, storage, leaderboard, onShowCamera }) {
   const screens = {
     menu: createMenu({ game, storage, onShowCamera }),
     tutorial: createTutorialScreen({ game }),
     playing: createHud(),
     paused: createPause({ game }),
-    gameover: createGameOver({ game }),
+    gameover: createGameOver({ game, storage, leaderboard }),
+    leaderboard: createLeaderboardScreen({ game, storage, leaderboard }),
   };
   for (const screen of Object.values(screens)) {
     screen.element.hidden = true;
@@ -412,7 +623,8 @@ export function createScreens({ parent, game, storage, onShowCamera }) {
         shown = state;
       }
       screen?.update?.(game.getMode(), ms);
-      screen?.buttons.forEach((button) => button.update(point, ms));
+      const hover = screen?.isTyping?.() ? null : point;
+      screen?.buttons.forEach((button) => button.update(hover, ms));
     },
   };
 }

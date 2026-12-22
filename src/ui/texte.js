@@ -80,6 +80,27 @@ export const TEXTS = {
     resuming: 'Gleich geht’s weiter',
   },
 
+  leaderboard: {
+    title: 'Bestenliste',
+    periods: { week: 'Diese Woche', all: 'Alle Zeiten' },
+    you: 'Du',
+    back: 'Zurück',
+    next: 'Weiter',
+    page: (page, pages) => `${page} von ${pages}`,
+    loading: 'Wird geladen …',
+    empty: 'Noch keine Einträge. Sei der Erste!',
+    offline: 'Bestenliste gerade nicht erreichbar',
+    keepPlaying: 'Du kannst trotzdem weiterspielen.',
+    reload: 'Nochmal versuchen',
+    nameLabel: 'Spitzname',
+    submit: 'Eintragen',
+    saving: 'Wird eingetragen …',
+    saved: 'Eingetragen!',
+    rank: (rank) => `Du bist Platz ${rank} diese Woche!`,
+    nameFormat: '2 bis 16 Zeichen: Buchstaben, Zahlen, Leerzeichen, _ und -',
+    nameBlocked: 'Bitte wähle einen anderen Namen.',
+  },
+
   gameover: {
     titleLives: 'Game Over', // Modi mit Leben
     titleTime: 'Runde vorbei', // Modi mit Zeit

@@ -1,7 +1,7 @@
 // =============================================================================
 // Spielgerüst: Zustände und Spielschleife
 // -----------------------------------------------------------------------------
-//   loading → (tutorial →) menu → playing ⇄ paused → gameover → menu
+//   loading → (tutorial →) menu → playing ⇄ paused → gameover → menu (⇄ leaderboard)
 //
 // Die Physik läuft in festen Zeitschritten (GAME.physicsStep), damit das Spiel
 // auf langsamen und schnellen Geräten gleich schwer ist. Gezeichnet wird mit
@@ -94,6 +94,9 @@ export function createGame({ modes, tutorial, settings = GAME, onRoundEnd = () =
   return {
     startRound,
     startTutorial,
+    openLeaderboard() {
+      if (state === 'menu') state = 'leaderboard';
+    },
     /** Tutorial geschafft oder übersprungen: ins Hauptmenü. */
     endTutorial,
     pause,
@@ -108,7 +111,7 @@ export function createGame({ modes, tutorial, settings = GAME, onRoundEnd = () =
       if (state === 'gameover') startRound(modeId);
     },
     toMenu() {
-      if (state !== 'paused' && state !== 'gameover') return;
+      if (!['paused', 'gameover', 'leaderboard'].includes(state)) return;
       mode = null;
       state = 'menu';
     },

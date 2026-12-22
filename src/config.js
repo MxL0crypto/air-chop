@@ -121,6 +121,13 @@ export const TUTORIAL = {
 // Spielversion (wird später z. B. mit Bestenlisten-Einträgen mitgeschickt).
 export const GAME_VERSION = '0.1.0';
 
+// --- Online-Bestenliste ---
+export const LEADERBOARD = {
+  timeoutMs: 8000, // so lange wird höchstens auf eine Antwort gewartet
+  top: 20, // so viele Plätze werden geladen
+  pageSize: 5, // so viele stehen auf einer Seite
+};
+
 // --- Obst & Gemüse ---
 // Alle Längen und Geschwindigkeiten hier in "Bildschirmhöhen" (1 = ganze Höhe),
 // damit sich das Spiel auf jedem Tablet gleich anfühlt.

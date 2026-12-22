@@ -13,6 +13,7 @@ const SYMBOLS = `
   <symbol id="play" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="var(--color-success)"/><path d="M19 15l14 9-14 9z" fill="var(--color-text)"/></symbol>
   <symbol id="check" viewBox="0 0 48 48"><path d="m7 25 11 11 23-25" stroke-width="7"/></symbol>
   <symbol id="back" viewBox="0 0 48 48"><path d="M42 24H6l15-15M6 24l15 15"/></symbol>
+  <symbol id="next" viewBox="0 0 48 48"><path d="M6 24h36L27 9m15 15L27 39"/></symbol>
   <symbol id="retry" viewBox="0 0 48 48"><path d="M8 20a17 17 0 1 1 2 15M7 7v14h14"/></symbol>
   <symbol id="camera" viewBox="0 0 48 48"><rect x="3" y="10" width="29" height="28" rx="6" fill="var(--color-text)"/><path d="M32 20 44 13v22l-12-7z"/></symbol>
   <symbol id="hand" viewBox="0 0 96 96"><path fill="currentColor" stroke="var(--color-ink)" d="M23 51V24a7 7 0 0 1 14 0v17V13a7 7 0 0 1 14 0v27-23a7 7 0 0 1 14 0v26-15a7 7 0 0 1 14 0v30Q79 89 51 89H46Q32 89 22 75L7 53Q3 45 12 43Q16 42 23 51Z"/><path stroke="var(--color-ink)" d="M24 52q14 2 15 15"/></symbol>

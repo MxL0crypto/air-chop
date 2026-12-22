@@ -112,6 +112,11 @@ export function createHoverButton({ label, onClick, icon, className = '', extra 
     update(point, ms) {
       if (noticeMs > 0 && (noticeMs -= ms) <= 0) text.textContent = label;
       if (pressedMs > 0 && (pressedMs -= ms) <= 0) element.classList.remove('is-triggered');
+      if (element.getAttribute('aria-disabled') === 'true') {
+        dwell.reset();
+        show(0);
+        return;
+      }
 
       let inside = null;
       let box;
