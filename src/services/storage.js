@@ -19,6 +19,7 @@ export function defaultData() {
     totalFruits: 0,
     criticalHits: 0,
     achievements: [], // Kennungen der erreichten Erfolge
+    progress: {}, // bester Stand je Erfolg, der in einer Runde geschafft werden muss
     skin: 'classic',
     settings: { showCamera: true },
     tutorialSeen: false,
@@ -50,6 +51,9 @@ export function sanitize(raw) {
     achievements: Array.isArray(raw.achievements)
       ? [...new Set(raw.achievements.filter((id) => typeof id === 'string'))]
       : [],
+    progress: isObject(raw.progress)
+      ? Object.fromEntries(Object.entries(raw.progress).map(([id, value]) => [id, count(value, 0)]))
+      : {},
     skin: text(raw.skin, fallback.skin),
     settings: { showCamera: flag(settings.showCamera, fallback.settings.showCamera) },
     tutorialSeen: flag(raw.tutorialSeen, fallback.tutorialSeen),

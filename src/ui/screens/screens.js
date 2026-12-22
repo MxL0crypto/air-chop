@@ -11,6 +11,7 @@ import { TUTORIAL_STEPS } from '../../game/tutorial.js';
 import { BRAND_MELON, BRAND_ORANGE, MENU_STREAK, fromMarkup, icon } from '../art.js';
 import { TEXTS } from '../texte.js';
 import { checkName } from '../../services/names.js';
+import { createAchievementsScreen, createBladesScreen, createToast, rewardImage } from './rewards.js';
 import frostIcon from '../../assets/sprites/hud/frost-icon.svg';
 import goldIcon from '../../assets/sprites/hud/gold-icon.svg';
 import whirlIcon from '../../assets/sprites/hud/wirbel-icon.svg';
@@ -79,19 +80,8 @@ function createMenu({ game, storage, onShowCamera }) {
     });
   });
 
-  // Noch nicht gebaut: Der Knopf sagt kurz "Kommt bald".
-  const soon = (id, iconId) => {
-    const button = createHoverButton({
-      label: TEXTS.menu[id],
-      icon: iconId,
-      onClick: () => button.notice(TEXTS.menu.comingSoon),
-    });
-    return button;
-  };
   const extraButtons = MENU_EXTRAS.map((extra) =>
-    extra.id === 'leaderboard'
-      ? createHoverButton({ label: TEXTS.menu[extra.id], icon: extra.icon, onClick: () => game.openLeaderboard() })
-      : soon(extra.id, extra.icon),
+    createHoverButton({ label: TEXTS.menu[extra.id], icon: extra.icon, onClick: () => game.openScreen(extra.id) }),
   );
   const tutorial = createHoverButton({ label: TEXTS.menu.tutorial, icon: 'play', onClick: () => game.startTutorial() });
 
@@ -442,9 +432,7 @@ function createGameOver({ game, storage, leaderboard }) {
   const newRecord = el('p', 'screen-record');
   newRecord.append(icon('cup'), TEXTS.gameover.newRecord);
   const record = el('p', 'screen-text');
-  // Platz für später: neue Erfolge.
-  const achievements = el('p', 'new-achievement');
-  achievements.hidden = true;
+  const unlocked = el('div', 'new-rewards'); // in dieser Runde Freigeschaltetes
   const form = createScoreForm({ storage, leaderboard });
 
   const retry = createHoverButton({
@@ -456,7 +444,7 @@ function createGameOver({ game, storage, leaderboard }) {
   const menu = createHoverButton({ label: TEXTS.menu.back, icon: 'back', onClick: () => game.toMenu() });
   const row = el('div', 'air-buttons');
   row.append(retry.element, menu.element);
-  element.append(title, score, newRecord, record, achievements, form.element, form.message, row);
+  element.append(title, score, newRecord, record, unlocked, form.element, form.message, row);
 
   return {
     element,
@@ -470,6 +458,19 @@ function createGameOver({ game, storage, leaderboard }) {
       newRecord.hidden = !summary?.isRecord;
       record.hidden = !summary || summary.isRecord;
       if (summary) record.textContent = TEXTS.gameover.record(mode.name, summary.highscore);
+      const list = summary?.rewards ?? [];
+      unlocked.hidden = list.length === 0;
+      // Bei vielen auf einmal nur die Bilder, sonst passt es nicht auf den Bildschirm.
+      const short = list.length <= 3;
+      unlocked.replaceChildren(
+        ...list.map((reward) => {
+          const item = el('p', 'new-achievement');
+          const label = `${TEXTS.rewards[reward.kind]} ${reward.name}`;
+          item.append(rewardImage(reward, short ? '' : label));
+          if (short) item.append(reward.kind === 'skin' ? label : reward.name);
+          return item;
+        }),
+      );
       form.open(mode.result());
     },
   };
@@ -588,9 +589,11 @@ function createLeaderboardScreen({ game, storage, leaderboard }) {
  *           game: ReturnType<typeof import('../../game/game.js').createGame>,
  *           storage: ReturnType<typeof import('../../services/storage.js').createStorage>,
  *           leaderboard: ReturnType<typeof import('../../services/leaderboard.js').createLeaderboard>,
- *           onShowCamera: (show: boolean) => void }} options
+ *           onShowCamera: (show: boolean) => void,
+ *           onSkinChange: () => void }} options
  */
-export function createScreens({ parent, game, storage, leaderboard, onShowCamera }) {
+export function createScreens({ parent, game, storage, leaderboard, onShowCamera, onSkinChange }) {
+  const toast = createToast();
   const screens = {
     menu: createMenu({ game, storage, onShowCamera }),
     tutorial: createTutorialScreen({ game }),
@@ -598,6 +601,8 @@ export function createScreens({ parent, game, storage, leaderboard, onShowCamera
     paused: createPause({ game }),
     gameover: createGameOver({ game, storage, leaderboard }),
     leaderboard: createLeaderboardScreen({ game, storage, leaderboard }),
+    blades: createBladesScreen({ game, storage, onSkinChange }),
+    achievements: createAchievementsScreen({ game, storage }),
   };
   for (const screen of Object.values(screens)) {
     screen.element.hidden = true;
@@ -607,6 +612,8 @@ export function createScreens({ parent, game, storage, leaderboard, onShowCamera
   let shown = null;
 
   return {
+    /** Erfolg oder neue Klinge oben einblenden (nacheinander). */
+    announce: toast.add,
     /**
      * Einmal pro Bild aufrufen.
      * @param {{ x: number, y: number } | null} point  Fingerspitze oder null
@@ -623,6 +630,8 @@ export function createScreens({ parent, game, storage, leaderboard, onShowCamera
         shown = state;
       }
       screen?.update?.(game.getMode(), ms);
+      if (state === 'menu') toast.clear();
+      else if (state === 'playing' || state === 'gameover') toast.update(screen.element, ms);
       const hover = screen?.isTyping?.() ? null : point;
       screen?.buttons.forEach((button) => button.update(hover, ms));
     },

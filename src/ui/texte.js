@@ -17,7 +17,6 @@ export const TEXTS = {
     achievements: 'Erfolge',
     tutorial: 'Tutorial',
     showCamera: 'Kamerabild zeigen',
-    comingSoon: 'Kommt bald',
     record: (points) => `Rekord ${points}`,
     back: 'Menü',
   },
@@ -99,6 +98,29 @@ export const TEXTS = {
     rank: (rank) => `Du bist Platz ${rank} diese Woche!`,
     nameFormat: '2 bis 16 Zeichen: Buchstaben, Zahlen, Leerzeichen, _ und -',
     nameBlocked: 'Bitte wähle einen anderen Namen.',
+  },
+
+  rewards: {
+    achievement: 'Erfolg freigeschaltet!',
+    skin: 'Neue Klinge!',
+  },
+
+  achievements: {
+    title: 'Erfolge',
+    count: (done, total) => `${done} von ${total}`,
+    done: 'Geschafft ✓',
+    progress: (value, goal, unit) => `${value.toLocaleString('de-DE')} / ${goal.toLocaleString('de-DE')} ${unit}`,
+    open: 'noch offen',
+  },
+
+  blades: {
+    title: 'Klingen',
+    total: (points) => `Gesamt: ${points.toLocaleString('de-DE')}`,
+    preview: 'Wisch schnell mit dem Finger und probier die Klinge aus.',
+    selected: 'Gewählt ✓',
+    available: 'Verfügbar',
+    pointsLeft: (points) => `Noch ${points.toLocaleString('de-DE')} Punkte`,
+    needs: (name) => `Erfolg „${name}“`,
   },
 
   gameover: {

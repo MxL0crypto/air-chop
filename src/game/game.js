@@ -1,7 +1,7 @@
 // =============================================================================
 // Spielgerüst: Zustände und Spielschleife
 // -----------------------------------------------------------------------------
-//   loading → (tutorial →) menu → playing ⇄ paused → gameover → menu (⇄ leaderboard)
+//   loading → (tutorial →) menu → playing ⇄ paused → gameover → menu (⇄ leaderboard, blades, achievements)
 //
 // Die Physik läuft in festen Zeitschritten (GAME.physicsStep), damit das Spiel
 // auf langsamen und schnellen Geräten gleich schwer ist. Gezeichnet wird mit
@@ -11,6 +11,8 @@
 
 import { GAME } from '../config.js';
 
+const SUB_SCREENS = ['leaderboard', 'blades', 'achievements'];
+
 /**
  * @param {{ modes: Record<string, () => object>, settings?: typeof GAME,
  *           onRoundEnd?: (result: object) => object }} options
@@ -19,7 +21,7 @@ import { GAME } from '../config.js';
  *        tutorial: baut ein frisches Tutorial (bekommt onDone)
  *        onTutorialEnd: wird gerufen, wenn es geschafft oder übersprungen ist
  */
-export function createGame({ modes, tutorial, settings = GAME, onRoundEnd = () => null, onTutorialEnd = () => {} }) {
+export function createGame({ modes, tutorial, settings = GAME, onRoundStart = () => {}, onRoundEnd = () => null, onTutorialEnd = () => {} }) {
   let summary = null; // was onRoundEnd zur letzten Runde zurückgab
   let state = 'loading';
   let mode = null;
@@ -39,6 +41,7 @@ export function createGame({ modes, tutorial, settings = GAME, onRoundEnd = () =
     timeScale = 1;
     handGoneMs = 0;
     state = 'playing';
+    onRoundStart();
   }
 
   function pause() {
@@ -94,8 +97,9 @@ export function createGame({ modes, tutorial, settings = GAME, onRoundEnd = () =
   return {
     startRound,
     startTutorial,
-    openLeaderboard() {
-      if (state === 'menu') state = 'leaderboard';
+    /** Vom Menü aus: 'leaderboard', 'blades' oder 'achievements'. */
+    openScreen(name) {
+      if (state === 'menu' && SUB_SCREENS.includes(name)) state = name;
     },
     /** Tutorial geschafft oder übersprungen: ins Hauptmenü. */
     endTutorial,
@@ -111,7 +115,7 @@ export function createGame({ modes, tutorial, settings = GAME, onRoundEnd = () =
       if (state === 'gameover') startRound(modeId);
     },
     toMenu() {
-      if (!['paused', 'gameover', 'leaderboard'].includes(state)) return;
+      if (!['paused', 'gameover', ...SUB_SCREENS].includes(state)) return;
       mode = null;
       state = 'menu';
     },

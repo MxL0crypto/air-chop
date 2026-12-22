@@ -35,7 +35,7 @@
 - [x] CD-02 Logo, Icon & Belohnungs-Bildschirme
 - [x] CX-05 Klingen-Skins & Erfolgs-Abzeichen
 - [x] CX-06 Logo & App-Icons
-- [ ] CC-14 Erfolge & Klingen-Skins
+- [x] CC-14 Erfolge & Klingen-Skins
 
 ## Phase 4 – Fertig machen
 - [ ] CC-15 Grafiken einbauen & Effekte polieren

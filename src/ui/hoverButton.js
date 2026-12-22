@@ -65,14 +65,12 @@ export function createHoverButton({ label, onClick, icon, className = '', extra 
   const element = document.createElement('div');
   element.className = `air-button ${className}`.trim();
   element.setAttribute('role', 'button');
-  const text = document.createTextNode(label);
   const ring = document.createElement('span');
   ring.className = 'air-ring';
   ring.setAttribute('aria-hidden', 'true');
-  element.append(...(icon ? [createIcon(icon)] : []), text, ...extra, ring);
+  element.append(...(icon ? [createIcon(icon)] : []), label, ...extra, ring);
   const dwell = createDwell();
   let pressedMs = 0; // Restzeit des Druckeffekts
-  let noticeMs = 0; // Restzeit eines kurzen Hinweises statt der Beschriftung
 
   function show(progress) {
     element.style.setProperty('--fill', progress);
@@ -90,18 +88,11 @@ export function createHoverButton({ label, onClick, icon, className = '', extra 
 
   return {
     element,
-    /** Kurz etwas anderes auf den Knopf schreiben (z. B. "Kommt bald"). */
-    notice(message) {
-      text.textContent = message;
-      noticeMs = UI.noticeMs;
-    },
     /** Beim Erscheinen des Bildschirms aufrufen. */
     reset() {
       dwell.reset();
       show(0);
       pressedMs = 0;
-      noticeMs = 0;
-      text.textContent = label;
       element.classList.remove('is-triggered');
     },
     /**
@@ -110,7 +101,6 @@ export function createHoverButton({ label, onClick, icon, className = '', extra 
      * @param {number} ms
      */
     update(point, ms) {
-      if (noticeMs > 0 && (noticeMs -= ms) <= 0) text.textContent = label;
       if (pressedMs > 0 && (pressedMs -= ms) <= 0) element.classList.remove('is-triggered');
       if (element.getAttribute('aria-disabled') === 'true') {
         dwell.reset();

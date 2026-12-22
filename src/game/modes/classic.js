@@ -15,6 +15,7 @@ export function createClassicMode({ settings = CLASSIC, spawner, random } = {}) 
   let lives = settings.lives;
   let elapsed = 0; // Rundenzeit in Sekunden, steht nach dem letzten Leben still
   let endingFor = 0; // Sekunden seit dem letzten verlorenen Leben
+  let bombHits = 0; // für den Erfolg "Bombenentschärfer"
 
   function loseLife() {
     if (lives <= 0) return;
@@ -31,6 +32,7 @@ export function createClassicMode({ settings = CLASSIC, spawner, random } = {}) 
       lives = settings.lives;
       elapsed = 0;
       endingFor = 0;
+      bombHits = 0;
       mode.field = createField({
         spawner: spawner ?? createSpawner({ bombs: BOMB }),
         onCut: mode.onFruitCut,
@@ -56,6 +58,7 @@ export function createClassicMode({ settings = CLASSIC, spawner, random } = {}) 
       loseLife();
     },
     onBombCut() {
+      bombHits++;
       loseLife();
     },
     getLives: () => lives,
@@ -66,6 +69,7 @@ export function createClassicMode({ settings = CLASSIC, spawner, random } = {}) 
       score: score.getPoints(),
       fruits: score.getFruits(),
       ...score.getStats(),
+      bombHits,
       durationMs: Math.round(elapsed * 1000),
     }),
   };

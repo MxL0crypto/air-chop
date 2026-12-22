@@ -11,6 +11,7 @@
 // =============================================================================
 
 import { BLADE } from '../config.js';
+import { SKINS, colorAt } from '../services/skins.js';
 
 /**
  * Die Logik der Klinge (ohne Zeichnen, damit sie sich testen lässt).
@@ -115,13 +116,7 @@ export function createBlade(settings = BLADE) {
 }
 
 // --- Aussehen ---------------------------------------------------------------
-// Ein Skin liefert Farben je nach Position in der Spur (t: 0 = Ende, 1 = Spitze)
-// und kann einen eigenen Effekt zeichnen (z. B. Funken).
-export const CLASSIC_SKIN = {
-  coreColor: () => '#ffffff',
-  glowColor: () => '#7fd4ff',
-  effect: null, // (ctx, points, now) => {}
-};
+// Farben kommen aus dem Skin (services/skins.js), die Partikel aus skinParticles.js.
 
 // Weiche Kurve zwischen b und c (Catmull-Rom), damit die Spur nicht eckig aussieht.
 function curvePoint(a, b, c, d, u) {
@@ -151,8 +146,9 @@ function trailPieces(trail) {
 /**
  * Zeichnet die Klinge: stumpf nur ein kleiner Punkt, scharf die volle Spur.
  * Nach einem Schnitt blendet die Spur in ~150 ms aus.
+ * @param {number} scale  Bildschirmhöhe geteilt durch BLADE.designHeight
  */
-export function drawBlade(ctx, blade, now, skin = CLASSIC_SKIN, settings = BLADE) {
+export function drawBlade(ctx, blade, now, skin = SKINS[0], scale = 1, settings = BLADE) {
   const trail = blade.getTrail();
   const tip = trail[trail.length - 1];
   if (!tip) return;
@@ -161,26 +157,32 @@ export function drawBlade(ctx, blade, now, skin = CLASSIC_SKIN, settings = BLADE
   const freshness = (p) => Math.max(0, 1 - (now - p.time) / settings.trailMs);
   const pieces = trailPieces(trail).filter(([, to]) => freshness(to) > 0);
 
+  // Wo liegt jedes Stück auf der sichtbaren Kurve? (0 = Ende, 1 = Spitze; für den Regenbogen)
+  const lengths = pieces.map(([from, to]) => Math.hypot(to.x - from.x, to.y - from.y));
+  const total = lengths.reduce((sum, length) => sum + length, 0) || 1;
+  let run = 0;
+  const places = lengths.map((length) => (run += length) / total);
+
   ctx.save();
   // Von außen nach innen: breites schwaches Glühen, engeres Glühen, heller Kern.
   const layers = [
-    { width: 2.8, alpha: 0.18, color: skin.glowColor },
-    { width: 1.7, alpha: 0.4, color: skin.glowColor },
-    { width: 0.8, alpha: 1, color: skin.coreColor },
+    { width: settings.glowWidth, alpha: settings.glowAlpha, color: skin.glow },
+    { width: settings.rimWidth, alpha: 1, color: skin.glow },
+    { width: settings.coreWidth, alpha: 1, color: skin.core },
   ];
   for (const layer of layers) {
-    for (const [from, to] of pieces) {
-      const length = Math.hypot(to.x - from.x, to.y - from.y);
+    for (const [i, [from, to]] of pieces.entries()) {
+      const length = lengths[i];
       if (length === 0) continue;
       // Querrichtung zum Stück; die Breite wächst zur Spitze hin.
       const nx = -(to.y - from.y) / length;
       const ny = (to.x - from.x) / length;
-      const half = (settings.width * layer.width) / 2;
+      const half = (layer.width * scale) / 2;
       const w1 = half * freshness(from);
       const w2 = half * freshness(to);
       const t = freshness(to);
       ctx.globalAlpha = layer.alpha * t;
-      ctx.fillStyle = layer.color(t);
+      ctx.fillStyle = colorAt(layer.color, places[i]);
       ctx.beginPath();
       ctx.moveTo(from.x + nx * w1, from.y + ny * w1);
       ctx.lineTo(to.x + nx * w2, to.y + ny * w2);
@@ -192,19 +194,17 @@ export function drawBlade(ctx, blade, now, skin = CLASSIC_SKIN, settings = BLADE
   }
 
   // Leuchtender Punkt an der Spitze: klein, wenn stumpf.
-  const radius = blade.isSharp() ? settings.width * 0.9 : settings.width * 0.55;
+  const radius = settings.glowWidth * (blade.isSharp() ? 0.6 : 0.4) * scale;
   ctx.globalAlpha = 0.45;
-  ctx.fillStyle = skin.glowColor(1);
+  ctx.fillStyle = colorAt(skin.glow, 1);
   ctx.beginPath();
-  ctx.arc(tip.x, tip.y, radius * 1.6, 0, Math.PI * 2);
+  ctx.arc(tip.x, tip.y, radius * 1.4, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.fillStyle = skin.coreColor(1);
+  ctx.fillStyle = skin.core;
   ctx.beginPath();
   ctx.arc(tip.x, tip.y, radius * 0.7, 0, Math.PI * 2);
   ctx.fill();
-
-  skin.effect?.(ctx, trail, now);
   ctx.restore();
 }
 

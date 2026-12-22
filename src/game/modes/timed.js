@@ -14,6 +14,7 @@ export function createTimedMode({ settings = TIMED, spawner, random } = {}) {
   let score = createScore({ random });
   let elapsed = 0; // Rundenzeit in Sekunden, steht bei Ablauf still
   let endingFor = 0; // Sekunden seit Ablauf der Zeit
+  let bombHits = 0;
 
   const timeUp = () => elapsed >= settings.seconds;
 
@@ -25,6 +26,7 @@ export function createTimedMode({ settings = TIMED, spawner, random } = {}) {
       score = createScore({ random });
       elapsed = 0;
       endingFor = 0;
+      bombHits = 0;
       mode.field = createField({
         spawner: spawner ?? createSpawner({ settings: settings.spawn, bombs: BOMB }),
         onCut: mode.onFruitCut,
@@ -56,6 +58,7 @@ export function createTimedMode({ settings = TIMED, spawner, random } = {}) {
     },
     onFruitMissed() {},
     onBombCut(bomb) {
+      bombHits++;
       score.penalize(settings.bombPenalty);
       mode.field.effects.label(bomb.x, bomb.y, `-${settings.bombPenalty}`);
     },
@@ -70,6 +73,7 @@ export function createTimedMode({ settings = TIMED, spawner, random } = {}) {
       score: score.getPoints(),
       fruits: score.getFruits(),
       ...score.getStats(),
+      bombHits,
       durationMs: Math.round(elapsed * 1000),
     }),
   };

@@ -17,9 +17,10 @@ export function createArcadeMode({ settings = ARCADE, spawner, random } = {}) {
     spawner: spawner ?? createArcadeSpawner({ timers, settings }),
   });
   const timed = { start: mode.start, update: mode.update, onFruitCut: mode.onFruitCut, result: mode.result };
-  // Für die Erfolge (kommen später):
+  // Für die Erfolge:
   let used = new Set(); // in dieser Runde aktivierte Power-ups
-  let frostFruits = 0; // während Frost geschnittene Früchte
+  let frostFruits = 0; // meiste Früchte in einer einzelnen Zeitlupe
+  let frostRun = 0; // Früchte in der laufenden Zeitlupe
 
   return Object.assign(mode, {
     id: 'arcade',
@@ -28,6 +29,7 @@ export function createArcadeMode({ settings = ARCADE, spawner, random } = {}) {
       timers.clear();
       used = new Set();
       frostFruits = 0;
+      frostRun = 0;
       timed.start();
     },
     update(dt, realDt) {
@@ -39,10 +41,11 @@ export function createArcadeMode({ settings = ARCADE, spawner, random } = {}) {
     },
     getPointsFactor: () => (timers.isActive('gold') ? settings.powerups.gold.factor : 1),
     onFruitCut(fruit, hit) {
-      if (timers.isActive('frost')) frostFruits++;
+      if (timers.isActive('frost')) frostFruits = Math.max(frostFruits, ++frostRun);
       return timed.onFruitCut(fruit, hit);
     },
     onPowerup({ type }) {
+      if (type.id === 'frost' && !timers.isActive('frost')) frostRun = 0; // neue Zeitlupe
       timers.activate(type.id);
       used.add(type.id);
       mode.field.effects.banner(`${type.name.toUpperCase()}!`, type.color);

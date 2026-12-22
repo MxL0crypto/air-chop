@@ -113,5 +113,7 @@ export function createField({
     },
     getFruits: () => fruits,
     getHalves: () => halves,
+    /** Saft und Splitter; die Klingen-Partikel teilen sich mit ihnen die Grenze. */
+    getParticleCount: () => particles.count(),
   };
 }

@@ -17,8 +17,10 @@ import { createTutorial } from './game/tutorial.js';
 import { createScreens } from './ui/screens/screens.js';
 import { createStorage } from './services/storage.js';
 import { createLeaderboard } from './services/leaderboard.js';
-import { recordRound } from './game/scoring.js';
-import { GAME } from './config.js';
+import { createRewards } from './services/rewards.js';
+import { activeSkin } from './services/skins.js';
+import { createSkinParticles } from './game/skinParticles.js';
+import { BLADE, GAME, PARTICLES } from './config.js';
 import { installSymbols } from './ui/art.js';
 import { TEXTS } from './ui/texte.js';
 
@@ -43,10 +45,15 @@ const zenTest = params.get('test') === 'zen';
 const modes = { classic: createClassicMode, timed: createTimedMode, arcade: createArcadeMode };
 if (zenTest) modes.zen = createZenMode;
 const storage = createStorage();
+// Erfolge und neue Klingen; jede Freischaltung wird oben eingeblendet.
+const rewards = createRewards(storage, (reward) => screens.announce(reward));
+let skin = activeSkin(storage.get());
+const skinParticles = createSkinParticles();
 const game = createGame({
   modes,
   tutorial: createTutorial,
-  onRoundEnd: (result) => recordRound(storage, result),
+  onRoundStart: rewards.start,
+  onRoundEnd: rewards.finish,
   onTutorialEnd: () =>
     storage.update((data) => {
       data.tutorialSeen = true;
@@ -63,6 +70,9 @@ const screens = createScreens({
   storage,
   leaderboard: createLeaderboard(),
   onShowCamera: showCamera,
+  onSkinChange: () => {
+    skin = activeSkin(storage.get());
+  },
 });
 
 // --- Hand-Erkennung laden (startet sofort, parallel zur Kamera) ---
@@ -169,9 +179,14 @@ startLoop((seconds, now) => {
       field.draw(ctx, height, alpha);
       ctx.globalAlpha = 1;
     }
+    if (game.getState() === 'playing') rewards.check(game.getMode().result());
     screens.update(handPresent && !blocked ? sample.point : null, seconds * 1000);
   }
-  drawBlade(ctx, blade, now);
+  const scale = height / BLADE.designHeight;
+  drawBlade(ctx, blade, now, skin, scale);
+  skinParticles.emit(segments, skin, scale, now);
+  // Saft und Klingen-Partikel zählen zusammen zur Grenze.
+  skinParticles.draw(ctx, now, PARTICLES.max - (game.getMode()?.field?.getParticleCount() ?? 0));
   // Außerhalb des Spiels ist die Fingerspitze immer deutlich zu sehen.
   if (!bladeTest && game.getState() !== 'playing' && handPresent && !blocked) drawPointer(ctx, sample.point, height);
   handView.drawDebug(ctx, blade.getSpeed()); // zuletzt, damit die Messpunkte oben liegen

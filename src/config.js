@@ -61,8 +61,36 @@ export const BLADE = {
   speedWindowMs: 60,
   // Kommt so lange keine neue Messung, verschwindet die Klinge (ms).
   maxGapMs: 300,
-  // Breite der Klinge an der Spitze in Pixeln.
-  width: 18,
+  // Aussehen der Spur an der Spitze, in Pixeln bei 820 Pixeln Bildschirmhöhe (DESIGN.md).
+  glowWidth: 24, // breiter, schwacher Schein
+  rimWidth: 13.6, // farbiger Rand
+  coreWidth: 6.4, // heller Kern
+  glowAlpha: 0.35, // Deckkraft des Scheins
+  designHeight: 820, // auf anderen Bildschirmen wird alles passend größer oder kleiner
+};
+
+// --- Partikel der Klingen-Skins (Maße wie oben bei 820 Pixeln Höhe) ---
+export const SKIN_PARTICLES = {
+  spacing: 40, // alle so viele Pixel Schnittweg ein Partikel
+  side: 16, // Abstand links und rechts der Bahn
+};
+
+// --- Klingen-Skins: ab so vielen Gesamtpunkten frei (Gold gibt es für "Meisterkoch") ---
+export const SKIN_POINTS = { fire: 500, rainbow: 1500, ice: 3000, poison: 5000 };
+
+// --- Erfolge: so viel braucht man ---
+export const ACHIEVEMENT_GOALS = {
+  fruitsFirst: 1,
+  fruitsSalad: 100,
+  fruitsDealer: 1000,
+  comboSmall: 3,
+  comboKing: 5,
+  criticals: 10,
+  defuserScore: 100, // Klassisch ohne Bombentreffer
+  survivorScore: 200, // Klassisch
+  timedScore: 150, // Zeitmodus
+  powerupKinds: 3, // verschiedene Power-ups in einer Arcade-Runde
+  frostFruits: 5, // Früchte in einer Zeitlupe
 };
 
 // --- Testseite (?test=klinge) ---
@@ -99,7 +127,7 @@ export const HOVER = {
 export const UI = {
   transitionMs: 220, // weiches Einblenden der Spielanzeige (wie --duration-interface)
   pressMs: 90, // so lange sieht ein geklickter Knopf gedrückt aus
-  noticeMs: 1500, // so lange steht "Kommt bald" auf einem Knopf
+  toastMs: 3000, // so lange steht eine Erfolgs-Meldung oben
   pauseHintMs: 4000, // so lange steht der Pause-Hinweis unten im Spiel
 };
 
