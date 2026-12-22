@@ -18,6 +18,51 @@ Den provisorischen Styleblock in `index.html` bei CC-11 ersetzen. Die Reihenfolg
 - Pro Zustand ein `section.screen.screen-…` direkt unter `#screens`. Nur einen Zustand zeigen, alle anderen mit `hidden` ausblenden. Die Größen beziehen sich über `cqw` und `cqh` auf die nutzbare Fläche innerhalb der sicheren Ränder. Für Trefferpositionen die linke und obere Kante von `#screens` von den Bildschirmkoordinaten abziehen.
 - Spieltexte einschließlich der Beschriftungen für Hilfstechniken zentral auf Deutsch halten. Die Mustertexte und Punktzahlen der Galerie sind Beispiele.
 
+## Logo und App-Icons
+
+Die [Vorschau](logo.html) zeigt beide Logos, die sechs Icon-Dateien und einen Home-Bildschirm. Beim Antippen öffnet sich die Einzelansicht.
+
+Für Startbildschirm und Hauptmenü das bisherige Textlogo durch das fertige Bild ersetzen. In `index.html` innerhalb von `#overlay` verwenden, im Hauptmenü innerhalb von `.menu-brand`.
+
+```html
+<h1 class="logo"><img src="/src/assets/sprites/logo.svg" alt="Air Chop" width="660" height="260"></h1>
+```
+
+In JavaScript die Grafik über einen Vite-Import laden. Für helle Flächen `src/assets/sprites/logo-hell.svg` mit dunklem Klingenrand wählen. Beide Logos enthalten bereits Früchte, Schatten und die schräge Klinge. Die bisherigen zusätzlichen Früchte im Menükopf weglassen. Die Drehung an `.logo` und `#overlay > h1` für das Bild aufheben, das Bild als Block proportional einpassen und auf die verfügbare Breite und Höhe begrenzen. Das sichtbare Format ist 660 × 260.
+
+### Icons einbinden
+
+In `public/manifest.webmanifest` den folgenden Eintrag ins Manifest übernehmen. Die Pfade gelten relativ zur Manifestdatei, auch unter `/air-chop/`. Nur die Variante mit Sicherheitsrand als `maskable` kennzeichnen.
+
+```json
+{
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
+```
+
+Im `<head>` von `index.html` ergänzen. Vite setzt für `%BASE_URL%` den Projektpfad ein.
+
+```html
+<link rel="manifest" href="%BASE_URL%manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="%BASE_URL%icons/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/apple-touch-icon.png">
+```
+
+### PNGs neu erzeugen
+
+Im Projektordner mit Node.js und npm ausführen. Beim ersten Mal braucht npm Internet für Sharp. Der Befehl nutzt den npm-Cache und lässt `package.json` unverändert.
+
+```powershell
+npm.cmd exec --yes --package=sharp@0.35.6 -- node design-vorschau/icons.cjs
+```
+
+Wenn Sharp bereits lokal verfügbar ist, genügt `node design-vorschau/icons.cjs`. Das Skript liest `public/icons/icon.svg` und überschreibt die fünf PNGs im selben Ordner. Für Apple und Android füllt Grün die Ecken aus. Bei Android verkleinert das Skript nur das Motiv auf 71 %, damit beide Melonenstücke und die Klinge im sicheren Kreis mit 80 % Bilddurchmesser bleiben.
+
 ## Luft-Knöpfe
 
 ```html
@@ -43,10 +88,10 @@ Den provisorischen Styleblock in `index.html` bei CC-11 ersetzen. Die Reihenfolg
 
 | Wurzel | Inhalt in Reihenfolge |
 | --- | --- |
-| `#overlay` | `h1.logo` mit `Air <span>Chop</span>`, dann `section.camera-screen` mit optionalem `.camera-intro`, `.camera-text` und echtem `button.camera-button` zum Antippen. Während des Starts `disabled` setzen. |
+| `#overlay` | `h1.logo` mit dem [Logo als Bild](#logo-und-app-icons), dann `section.camera-screen` mit optionalem `.camera-intro`, `.camera-text` und echtem `button.camera-button` zum Antippen. Während des Starts `disabled` setzen. |
 | Kamerafehler | In `.camera-screen` die vorhandenen `.camera-title`, `.camera-text`, `ul.camera-steps > li` und `.camera-button` verwenden. Der Titel verkleinert sich automatisch. |
 | `#loading` | `.loading-label` und `.loading-track[role=progressbar]`. Falls messbar, `--progress` von 0 bis 1 und `aria-valuenow` von 0 bis 100 setzen. Aktuell schreibt `main.js` nur Text. Solange kein Fortschritt bekannt ist, reicht die Lademeldung. Bei Fehlern `.error-message[role=alert]` zeigen. |
-| `.screen-menu` | `.menu-brand` mit `.brand-orange`, `h1.logo` und `.brand-melon`. Danach `.menu-grid` mit sechs Luft-Knöpfen. Oben `.mode-button` plus `.mode-classic`, `.mode-timed` oder `.mode-arcade` und optional `.mode-record`. Darunter Bestenliste, Klingen und Erfolge. |
+| `.screen-menu` | `.menu-brand` mit `h1.logo` und dem [Logo als Bild](#logo-und-app-icons). Danach `.menu-grid` mit sechs Luft-Knöpfen. Oben `.mode-button` plus `.mode-classic`, `.mode-timed` oder `.mode-arcade` und optional `.mode-record`. Darunter Bestenliste, Klingen und Erfolge. |
 | Menüfuß | `.menu-foot` mit Tutorial-Knopf, SVG `.menu-streak` und `.air-button.camera-switch[role=switch]` mit Text, `.switch-track` und `.air-ring`. `aria-checked` auf `true` oder `false` setzen. |
 | `.screen-paused` | Optional SVG `.icon.prompt-art`, dann `.screen-title`, `.screen-text`, `.screen-countdown[aria-live=assertive]` und `.air-buttons` mit Menü. Countdown leer lassen, bis die Hand erkannt ist. |
 | `.screen-gameover` | `.screen-title`, `.screen-final-score`, `.screen-record` für einen neuen Rekord oder `.screen-text` für den bisherigen. Optional `.new-achievement`, `.score-form` und `.error-message`. Zum Schluss `.air-buttons` mit Nochmal und Menü. |

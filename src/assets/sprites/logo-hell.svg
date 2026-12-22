@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256"
+     width="660" height="260" preserveAspectRatio="xMidYMid slice">
+  <title>Air Chop</title>
+  <defs>
+    <clipPath id="schnitt"><path d="M-120-90H0V90H-120Z"/></clipPath>
+    <g id="melone" clip-path="url(#schnitt)" fill="#2B1708">
+      <path d="M0-84C-64-84-110-51-110 0S-64 84 0 84" fill="#7ED957" stroke="#2B1708" stroke-width="8"/>
+      <path d="M0-77C-57-77-101-48-101 0S-57 77 0 77Z" fill="#DAF59E" stroke="#2B1708" stroke-width="5"/>
+      <path d="M0-64C-47-64-87-39-87 0S-47 64 0 64Z" fill="#FF607A"/>
+      <path d="M-50-26c-12 1-15 9-13 14 2 5 8 5 12 1 3-4 3-9 1-15Zm27-21c-11 2-14 9-11 14 3 5 9 4 12-2 2-4 1-8-1-12Zm-5 44c-11 3-14 10-11 15 3 5 9 4 12-2 2-4 1-9-1-13Zm-22 24c-9 6-9 13-5 16 5 4 10 0 10-5 0-4-2-8-5-11Zm27 14c-8 6-7 13-3 16 5 3 10 0 9-5-1-5-3-8-6-11Z"/>
+    </g>
+    <!-- Lilita One, 122 Einheiten. Die sieben Buchstaben teilen sich Kontur und Schatten. -->
+    <g id="buchstaben" transform="translate(55.687 172) scale(.122)">
+      <path d="M520 2Q433 2 426-26L393-155 234-155 205-31Q199 0 109 0 61 0 38-5 15-11 15-14L192-691Q192-699 329-699 466-699 466-691L639-13Q639-6 593-2 547 2 520 2ZM259-282L364-282 319-489 313-489Z"/>
+      <path transform="translate(655 0)" d="M116-172L116-528 45-528Q28-528 21-571 18-592 18-614 18-636 21-657 28-700 45-700L381-700Q398-700 404-657 408-636 408-614 408-592 404-571 398-528 381-528L314-528 314-172 384-172Q401-172 408-129 412-108 412-86 412-64 408-43 401 0 384 0L47 0Q30 0 24-43 20-64 20-86 20-108 24-129 30-172 47-172Z"/>
+      <path transform="translate(1084 0)" d="M241-14Q241 2 146 2 50 2 50-13L50-665Q50-700 87-700L278-700Q541-700 541-495 541-433 517-382 493-332 449-302L575-92Q567-68 523-37 463 6 424 6 385 6 366-22L272-241 241-241ZM241-523L241-373 246-373Q341-373 341-452 341-488 323-505 304-523 262-523Z"/>
+      <path transform="translate(1862 0)" d="M336-709Q409-709 465-688 520-668 520-633 520-598 494-546 467-495 449-495 444-495 438-500 431-506 408-512 384-519 367-519 309-519 274-478 238-437 238-352 238-268 275-227 311-186 367-186 390-186 419-192 447-199 459-211 461-213 467-213 473-213 490-190 506-168 520-131 534-95 534-75 534-36 474-13 414 10 332 10 200 10 115-83 30-176 30-345 30-515 118-612 205-709 336-709Z"/>
+      <path transform="translate(2423 0)" d="M594-17Q594 0 493 0 392 0 392-17L392-247 252-247 252-17Q252 0 151 0 50 0 50-17L50-680Q50-701 151-701 252-701 252-680L252-445 392-445 392-678Q392-692 442-698 468-700 493-700L544-698Q594-692 594-678Z"/>
+      <path transform="translate(3067 0)" d="M348 10Q207 10 119-82 30-174 30-350 30-527 120-618 209-709 351-709 492-709 579-619 666-530 666-348 666-167 577-78 488 10 348 10ZM348-517Q300-517 268-473 235-429 235-349 235-270 266-227 297-185 348-185 398-185 430-228 461-271 461-351 461-431 429-474 396-517 348-517Z"/>
+      <path transform="translate(3763 0)" d="M137 2Q46 2 46-18L46-666Q46-700 77-700L253-700Q401-700 467-639 532-578 532-462 532-366 470-286 439-246 379-222 319-198 239-198L239-19Q239-7 202-2 164 2 137 2ZM239-526L239-368 252-368Q287-368 311-390 335-412 335-452 335-492 319-509 302-526 260-526Z"/>
+    </g>
+    <g id="wort" fill="#2B1708" stroke="#2B1708" stroke-width="102.56" stroke-linejoin="round">
+      <use xlink:href="#buchstaben" y="7.625"/>
+      <use xlink:href="#buchstaben"/>
+      <use xlink:href="#buchstaben" fill="#FFD23F" stroke="none"/>
+    </g>
+    <clipPath id="oben"><path d="M-40-40H700V115L-40 145Z"/></clipPath>
+    <clipPath id="unten"><path d="M-40 145L700 115V320H-40Z"/></clipPath>
+  </defs>
+  <g transform="translate(128 128) scale(.38787879) translate(-320 -84)">
+    <use xlink:href="#melone" transform="translate(70 24) rotate(-20) scale(.3515625)"/>
+    <use xlink:href="#melone" transform="translate(150 8) rotate(18) scale(-.46875 .46875)"/>
+    <g transform="translate(14 -14)" clip-path="url(#oben)"><use xlink:href="#wort"/></g>
+    <g transform="translate(-10 12)" clip-path="url(#unten)"><use xlink:href="#wort"/></g>
+    <g fill="none" stroke="#6FE9FF" stroke-linecap="round">
+      <path d="M6 143L636 118" stroke-width="16.8" stroke="#2B1708"/>
+      <path d="M6 143L636 118" stroke-width="11"/>
+      <path d="M6 143L636 118" stroke="#FFF" stroke-width="6"/>
+    </g>
+  </g>
+</svg>
