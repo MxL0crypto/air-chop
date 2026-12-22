@@ -23,6 +23,7 @@ export function defaultData() {
     skin: 'classic',
     settings: { showCamera: true },
     tutorialSeen: false,
+    installHintSeen: false,
   };
 }
 
@@ -57,6 +58,7 @@ export function sanitize(raw) {
     skin: text(raw.skin, fallback.skin),
     settings: { showCamera: flag(settings.showCamera, fallback.settings.showCamera) },
     tutorialSeen: flag(raw.tutorialSeen, fallback.tutorialSeen),
+    installHintSeen: flag(raw.installHintSeen, fallback.installHintSeen),
   };
 }
 

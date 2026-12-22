@@ -25,6 +25,7 @@ import { createLogo, installSymbols } from './ui/art.js';
 import { loadSprites } from './game/sprites.js';
 import { quality } from './game/quality.js';
 import { TEXTS } from './ui/texte.js';
+import { createAppUpdate, createWakeLock, enableFullscreen, isAppMode, lockGestures } from './services/tablet.js';
 
 const canvas = document.getElementById('game-canvas');
 const overlay = document.getElementById('overlay');
@@ -35,6 +36,14 @@ const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
 
 installSymbols(); // Symbole für Knöpfe und Herzen
+
+// Vor dem Vollbild prüfen: Danach sähe auch der Browser wie eine App aus.
+const appMode = isAppMode();
+lockGestures(document);
+enableFullscreen(document, navigator);
+const wakeLock = createWakeLock();
+// Schneller Start und Update-Hinweis (nur im fertigen Spiel, nicht beim Entwickeln).
+const appUpdate = createAppUpdate({ enabled: import.meta.env.PROD });
 
 // Kamera: Start-/Fehler-Bildschirm erscheint im Overlay, das Overlay (mit Titel)
 // verschwindet, sobald das Kamerabild läuft.
@@ -72,6 +81,8 @@ const screens = createScreens({
   storage,
   leaderboard: createLeaderboard(),
   onShowCamera: showCamera,
+  appMode,
+  appUpdate,
   onSkinChange: () => {
     skin = activeSkin(storage.get());
   },
@@ -126,6 +137,8 @@ loadSprites(window.innerHeight, (share) => {
 });
 
 camera.onStateChange(updateScreens);
+// Solange die Kamera läuft, wird niemand den Bildschirm berühren: nicht abdunkeln lassen.
+camera.onStateChange((state) => wakeLock.set(state === 'running'));
 updateScreens();
 
 tracker
@@ -181,7 +194,7 @@ startLoop((seconds, now) => {
     const alpha = game.update(seconds, { handPresent, blocked });
     const field = game.getMode()?.field;
     const state = game.getState();
-    if (state === 'playing') quality.update(seconds);
+    if (state === 'playing') quality.update(seconds, tracker.getStats().detectionsPerSecond);
     if (state === 'tutorial') {
       const tutorial = game.getMode();
       if (!blocked) {

@@ -212,6 +212,9 @@ export const QUALITY = {
   lowAfterSeconds: 1.5, // so lange muss es ruckeln
   highAfterSeconds: 8, // so lange muss es wieder flüssig sein
   reducedFactor: 0.5, // Anteil der Spritzer und Partikel beim Reduzieren
+  // Schafft die Hand-Erkennung weniger als so viele Bilder pro Sekunde, wird auch reduziert.
+  lowDetections: 15,
+  highDetections: 18, // … und erst ab so vielen wieder voll
 };
 
 // --- Bomben ---

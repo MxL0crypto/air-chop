@@ -21,6 +21,24 @@ export const TEXTS = {
     back: 'Menü',
   },
 
+  // Hinweis-Karten im Hauptmenü
+  install: {
+    title: 'Tipp: Vollbild',
+    text: 'Füge Air Chop zum Home-Bildschirm hinzu.',
+    steps: [
+      'iPad (Safari): Teilen-Symbol (Quadrat mit Pfeil), dann „Zum Home-Bildschirm“',
+      'Android (Chrome): Menü ⋮, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“',
+    ],
+    ok: 'Verstanden',
+  },
+
+  update: {
+    title: 'Neue Version verfügbar',
+    text: 'Einmal neu laden, dann spielst du die neueste Fassung.',
+    reload: 'Neu laden',
+    later: 'Später',
+  },
+
   tutorial: {
     stepOf: (number, total) => `${number} von ${total}`,
     skip: 'Überspringen',

@@ -39,6 +39,6 @@
 
 ## Phase 4 – Fertig machen
 - [x] CC-15 Grafiken einbauen & Effekte polieren
-- [ ] CC-16 Tablet-Feinschliff & App-Modus
+- [x] CC-16 Tablet-Feinschliff & App-Modus
 - [ ] CC-17 Testen & Fehlerjagd
 - [ ] CC-18 Veröffentlichen & Freunde einladen

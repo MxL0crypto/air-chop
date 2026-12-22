@@ -8,7 +8,7 @@
 //              Messwerte (FPS, Erkennungen pro Sekunde, GPU/CPU, Sicherheit, Klingen-Tempo)
 // =============================================================================
 
-import { HAND } from '../config.js';
+import { HAND, QUALITY } from '../config.js';
 import { cameraToScreen } from './coords.js';
 import { createPointFilter } from './oneEuroFilter.js';
 
@@ -98,6 +98,9 @@ export function createHandView({ video, tracker, debug }) {
       `Effekte: ${effects < 1 ? 'reduziert' : 'voll'}`,
       'Rot = roh, Grün = geglättet',
     ];
+    if (stats.detectionsPerSecond < QUALITY.lowDetections) {
+      lines.push(`LANGSAM: unter ${QUALITY.lowDetections} Erkennungen!`);
+    }
     ctx.font = '600 16px monospace';
     ctx.textBaseline = 'top';
     ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';

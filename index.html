@@ -13,6 +13,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/favicon-32.png" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="%BASE_URL%icons/icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <!-- Als App vom Home-Bildschirm: Vollbild ohne Browser-Leisten (iPad und Android) -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Air Chop" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <!-- Aussehen von Codex (src/styles/). base.css lädt Schriften und Farben selbst. -->
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/buttons.css" />
@@ -20,6 +25,8 @@
     <link rel="stylesheet" href="/src/styles/hud.css" />
     <!-- Nur die Anordnung von Klingen- und Erfolge-Bildschirm (Farben und Formen oben) -->
     <link rel="stylesheet" href="/src/ui/rewards.css" />
+    <!-- Tablet-Feinschliff: Gesten sperren, Hinweis-Karten im Menü -->
+    <link rel="stylesheet" href="/src/ui/tablet.css" />
   </head>
   <body>
     <!-- Spielfläche: hier wird später alles gezeichnet (Obst, Klinge, Spritzer) -->

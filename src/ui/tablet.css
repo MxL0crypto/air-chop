@@ -1,0 +1,30 @@
+/* Tablet-Feinschliff: Gesten sperren und Hinweis-Karten. Farben und Formen kommen aus src/styles/. */
+html, body {
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body { position: fixed; inset: 0; }
+img { -webkit-user-drag: none; }
+
+.menu-notice {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-overlay);
+}
+.menu-notice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3cqh;
+  width: min(86cqw, 900px);
+  padding: 4cqh 4cqw 5cqh;
+  border: var(--edge);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.menu-notice-card ul { text-align: left; padding-left: 1.25em; font-size: min(var(--size-small), 3.4cqh); }
+.menu-notice-card li + li { margin-top: .5em; }

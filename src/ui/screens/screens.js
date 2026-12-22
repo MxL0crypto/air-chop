@@ -59,8 +59,29 @@ function createCard(className, label, image) {
   return { element, value };
 }
 
+// --- Hinweis-Karte über dem Menü ----------------------------------------------
+function createNotice({ title, text, steps = [], actions }) {
+  const element = el('div', 'menu-notice');
+  element.setAttribute('role', 'dialog');
+  element.setAttribute('aria-label', title);
+  element.hidden = true;
+  const card = el('div', 'menu-notice-card');
+  card.append(el('h2', 'screen-title', title), el('p', 'screen-text', text));
+  if (steps.length) {
+    const list = el('ul');
+    list.append(...steps.map((step) => el('li', '', step)));
+    card.append(list);
+  }
+  const buttons = actions.map(createHoverButton);
+  const row = el('div', 'air-buttons');
+  row.append(...buttons.map((button) => button.element));
+  card.append(row);
+  element.append(card);
+  return { element, buttons };
+}
+
 // --- Hauptmenü --------------------------------------------------------------
-function createMenu({ game, storage, onShowCamera }) {
+function createMenu({ game, storage, onShowCamera, appMode, appUpdate }) {
   const element = el('section', 'screen screen-menu');
 
   const logo = createLogo();
@@ -106,9 +127,51 @@ function createMenu({ game, storage, onShowCamera }) {
   foot.append(tutorial.element, fromMarkup(MENU_STREAK), cameraSwitch.element);
   element.append(brand, grid, foot);
 
+  // Einmaliger Tipp (nicht, wenn es schon als App läuft) und Update-Hinweis.
+  let installPending = !appMode && !storage.get().installHintSeen;
+  const notices = {
+    update: createNotice({
+      ...TEXTS.update,
+      actions: [
+        { label: TEXTS.update.reload, icon: 'retry', className: 'is-primary', onClick: () => appUpdate.apply() },
+        { label: TEXTS.update.later, onClick: () => appUpdate.dismiss() },
+      ],
+    }),
+    install: createNotice({
+      ...TEXTS.install,
+      actions: [
+        {
+          label: TEXTS.install.ok,
+          icon: 'check',
+          className: 'is-confirm',
+          onClick: () => {
+            installPending = false;
+            storage.update((data) => {
+              data.installHintSeen = true;
+            });
+          },
+        },
+      ],
+    }),
+  };
+  element.append(notices.update.element, notices.install.element);
+  const menuButtons = [...modeButtons, ...extraButtons, tutorial, cameraSwitch];
+  let open = null; // Kennung der sichtbaren Hinweis-Karte
+
   return {
     element,
-    buttons: [...modeButtons, ...extraButtons, tutorial, cameraSwitch],
+    // Solange ein Hinweis offen ist, reagieren nur seine Knöpfe.
+    get buttons() {
+      return open ? notices[open].buttons : menuButtons;
+    },
+    update() {
+      const next = appUpdate?.isReady() ? 'update' : installPending ? 'install' : null;
+      if (next === open) return;
+      open = next;
+      for (const [id, notice] of Object.entries(notices)) notice.element.hidden = id !== open;
+      // Zurücksetzen: Ein Finger, der schon da liegt, löst nichts aus.
+      for (const button of [...menuButtons, ...(open ? notices[open].buttons : [])]) button.reset();
+    },
     enter() {
       pop(logo);
       const { highscores } = storage.get();
@@ -595,12 +658,14 @@ function createLeaderboardScreen({ game, storage, leaderboard }) {
  *           storage: ReturnType<typeof import('../../services/storage.js').createStorage>,
  *           leaderboard: ReturnType<typeof import('../../services/leaderboard.js').createLeaderboard>,
  *           onShowCamera: (show: boolean) => void,
+ *           appMode?: boolean,
+ *           appUpdate?: ReturnType<typeof import('../../services/tablet.js').createAppUpdate>,
  *           onSkinChange: () => void }} options
  */
-export function createScreens({ parent, game, storage, leaderboard, onShowCamera, onSkinChange }) {
+export function createScreens({ parent, game, storage, leaderboard, onShowCamera, onSkinChange, appMode, appUpdate }) {
   const toast = createToast();
   const screens = {
-    menu: createMenu({ game, storage, onShowCamera }),
+    menu: createMenu({ game, storage, onShowCamera, appMode, appUpdate }),
     tutorial: createTutorialScreen({ game }),
     playing: createHud(),
     paused: createPause({ game }),

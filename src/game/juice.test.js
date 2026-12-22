@@ -44,4 +44,17 @@ describe('Grafiken und Feinschliff', () => {
     run(60, 12);
     expect(quality.getFactor()).toBe(1);
   });
+
+  it('reduziert Effekte auch, wenn nur die Hand-Erkennung zu langsam ist', () => {
+    const quality = createQuality();
+    const run = (detections, seconds) => {
+      for (let i = 0; i < 60 * seconds; i++) quality.update(1 / 60, detections);
+    };
+    run(QUALITY.lowDetections - 1, 3);
+    expect(quality.getFactor()).toBe(QUALITY.reducedFactor);
+    run(QUALITY.highDetections - 1, 12); // noch zu knapp zum Zurückschalten
+    expect(quality.getFactor()).toBe(QUALITY.reducedFactor);
+    run(30, 12);
+    expect(quality.getFactor()).toBe(1);
+  });
 });
