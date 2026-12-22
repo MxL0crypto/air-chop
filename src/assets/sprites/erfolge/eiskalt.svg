@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="128" cy="132" r="120" fill="#2B1708"/>
+  <circle cx="128" cy="124" r="114" fill="#9FDCFF" stroke="#2B1708" stroke-width="12"/>
+  <path d="M22 143a108 108 0 0 0 212 0Q207 209 128 209T22 143Z" fill="#67B6F1"/>
+  <circle cx="128" cy="124" r="96" fill="none" stroke="#FFF" stroke-opacity=".55" stroke-width="5"/>
+  <path d="M41 88a94 94 0 0 1 51-51" fill="none" stroke="#FFF" opacity=".75" stroke-width="11"/>
+  <g stroke="#2B1708" stroke-width="8">
+    <path d="m105 98-30-43 16-9 24 24 7-25 16-8 12 16-9 25 29-19 9 13-21 31Z" fill="#CBF8FF" stroke-width="7"/>
+    <path d="M128 94C91 79 66 77 55 113c-12 37 25 101 54 90q19-7 38 0c29 11 66-53 54-90-11-36-36-34-73-19Z" fill="#36BAF3"/>
+    <path d="M71 162Q136 201 196 130C188 172 168 204 148 198Q128 190 108 198Q90 204 71 162Z" fill="#1880D9" stroke="none"/>
+    <path d="M71 123q2-15 17-19" fill="none" stroke="#FFF" stroke-width="10"/>
+    <g transform="translate(128 145)" fill="none">
+      <path id="flocke" d="M0-39V39M-34-20 34 20M-34 20 34-20M-12-31 0-22 12-31M-12 31 0 22 12 31M-33-5-19-11-22-26M33 5 19 11 22 26M-33 5-19 11-22 26M33-5 19-11 22-26"/>
+      <use href="#flocke" stroke="#175191" stroke-width="16"/>
+      <use href="#flocke" stroke="#FFF" stroke-width="8"/>
+    </g>
+  </g>
+</svg>

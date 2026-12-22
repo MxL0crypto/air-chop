@@ -92,6 +92,50 @@ Die Skala gilt für das Querformat mit 1180 × 820 px und 50–80 cm Betrachtung
 
 Auslauf nutzt `cubic-bezier(0.16, 1, 0.3, 1)`, Standard nutzt `cubic-bezier(0.2, 0, 0.2, 1)`. Bei reduzierter Bewegung bleiben Anzeigen und der Fingerring sichtbar. Karten, Punkte und Treffertexte erscheinen ohne Verschieben oder Skalieren.
 
+## Klingen-Skins
+
+Die sechs Spuren folgen dem [Klingenentwurf CD-02](design-referenz/cd02-klingen.png). Die [Vorschau](design-vorschau/belohnungen.html) zeigt die Karten und alle zwölf Abzeichen. Für die Freischaltung gilt Abschnitt 9 des Spielkonzepts. **Gold gibt es ausschließlich für „Meisterkoch“**, sobald die elf anderen Erfolge geschafft sind.
+
+### Spur und Glühen
+
+Alle Maße gelten in CSS-Pixeln bei 1180 × 820. Dieselbe Kurve dreimal mit runden Enden und Verbindungen von außen nach innen zeichnen. Zuerst den breiten Schein in Glühfarbe, dann den deckenden Farbrand in derselben Farbe, zuletzt den hellen Kern. Die Glühstärke ist die Deckkraft des Scheins. Kein zusätzlicher Weichzeichner. Für die bewegte Spur jede Schicht mit dem Altersfaktor `max(0, 1 − Alter in ms / 150)` multiplizieren. Die Karten zeigen die volle Helligkeit.
+
+| Skin | Kern · 6,4 px | Glühfarbe und Rand · 13,6 px | Glühstärke · 24 px | Verlauf vom Spurende zur Fingerspitze | Freischaltung |
+| --- | --- | --- | --- | --- | --- |
+| Klassik | `#FFFFFF` | `#6FE9FF` | 35 % | 0–100 % Türkis | Von Anfang an |
+| Feuer | `#FFD23F` | `#FF5A1F` | 35 % | 0–100 % Rotorange | 500 Gesamtpunkte |
+| Regenbogen | `#FFFFFF` | Sieben Farbstopps | 35 % | Rot über Grün bis Pink, siehe unten | 1.500 Gesamtpunkte |
+| Eis | `#FFFFFF` | `#9FDCFF` | 35 % | 0–100 % Eisblau | 3.000 Gesamtpunkte |
+| Gift | `#E4FFC2` | `#39E600` | 35 % | 0–100 % Neongrün | 5.000 Gesamtpunkte |
+| Gold | `#FFEDAA` | `#E6A400` | 35 % | 0–100 % Gold | Erfolg „Meisterkoch“ |
+
+Der Kern bleibt bei jedem Skin einfarbig. Beim Regenbogen den Weg entlang der sichtbaren Kurve in sechs gleich lange Abschnitte teilen. Für Rand und Schein in sRGB linear zwischen den Stopps mischen, auch wenn der Finger die Richtung wechselt.
+
+| Ende · 0 % | 16⅔ % | 33⅓ % | 50 % | 66⅔ % | 83⅓ % | Spitze · 100 % |
+| --- | --- | --- | --- | --- | --- | --- |
+| `#FF5A4A` | `#FF9A2E` | `#FFD23F` | `#7ED957` | `#6FE9FF` | `#8B7BFF` | `#FF6FD0` |
+
+### Partikel
+
+Die Menge richtet sich nach dem zurückgelegten Weg der scharfen Klinge. Je 40 px einen Partikel erzeugen, Reststrecke bis zum nächsten Bild behalten. Bei Stillstand oder beim Zielen entstehen keine. Die drei Größen je Skin der Reihe nach wiederholen. Die Maße geben die Seitenlänge des quadratischen Sprites an. Die Partikel bleiben für die erste Hälfte ihrer Lebensdauer voll sichtbar und blenden dann linear aus.
+
+| Skin | Datei und Form | Farben | Größe in px | Menge je 280 px | Lebensdauer |
+| --- | --- | --- | --- | ---: | ---: |
+| Klassik | Keine | – | – | 0 | 0 ms |
+| Feuer | `funke.svg` · spitzer Tropfen | Orange `#FF9A2E`, Kern `#FFD23F` | 8, 12, 14 | 7 | 220 ms |
+| Regenbogen | Keine | – | – | 0 | 0 ms |
+| Eis | `schneeflocke.svg` · sechs Arme | Weiß `#FFFFFF` | 13, 18, 22 | 7 | 420 ms |
+| Gift | `blase.svg` · runde Blase | Rand `#B6FF5C`, Füllung `#39E600` bei 33 %, Glanz `#FFFFFF` | 11, 15, 19 | 7 | 480 ms |
+| Gold | `glitzer.svg` · vierstrahliger Stern | Gold `#FFD23F`, Kern `#FFFFFF` | 14, 19, 23 | 7 | 320 ms |
+
+Die Partikel abwechselnd 16 px links und rechts der Bahn platzieren. Funken steigen 22 px auf, Blasen 28 px. Schneeflocken sinken 16 px. Glitzer bleibt am Entstehungsort. Die Bewegung läuft jeweils linear über die Lebensdauer. Bei reduzierter Bewegung die Partikel weglassen.
+
+### Karten und Abzeichen
+
+- Alle Klingengrafiken liegen unter `src/assets/sprites/klinge/`. Die sechs Kartenbilder heißen wie die Skins in Kleinbuchstaben. Die Spur liegt im mittleren Streifen der quadratischen Grafik. Für das Fenster von 300 × 88 px `object-fit: cover` und `object-position: center` verwenden. Die Spur bleibt unverzerrt.
+- Bei gesperrten Karten nur das Spurbild mit `filter: grayscale(.85) brightness(.6)` abdunkeln. Das farbige `schloss.svg` darüber zentrieren. Die Freischaltbedingung bleibt lesbar.
+- Die zwölf Abzeichen unter `src/assets/sprites/erfolge/` bei 118 × 118 px in der Liste und 100 × 100 px in der [Meldung](design-referenz/cd02-meldung.png) verwenden. Der Name steht außerhalb der Grafik. Für offene Erfolge nur das Bild mit `filter: grayscale(1) brightness(.75)` darstellen. Bei Freischaltung den Filter entfernen.
+
 ## Do’s und Don’ts
 
 | So einsetzen | Vermeiden |

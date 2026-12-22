@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klingen und Erfolge – Air Chop</title>
+  <link rel="stylesheet" href="../src/styles/fonts.css">
+  <link rel="stylesheet" href="../src/styles/tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--color-background);
+      color: var(--color-text);
+      font: 800 1.125rem/1.2 var(--font-body);
+    }
+
+    main { max-width: 1240px; margin: auto; padding: 4px 3% 8px; }
+    header, label, .caption, .pair, .particles, .notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header { min-height: 54px; flex-wrap: wrap; padding: 6px; }
+    h1, h2, strong, button {
+      font: 400 1.625rem/1.08 var(--font-display);
+      margin: 0;
+    }
+    h1, h2 {
+      font-size: 2.5rem;
+      -webkit-text-stroke: 7px var(--color-ink);
+      paint-order: stroke fill;
+      text-shadow: 0 4px var(--color-ink);
+    }
+    img { display: block; }
+    .particles { margin-left: 8px; }
+    .particles img { width: 26px; }
+    header p, label { margin: 0 0 0 auto; color: var(--color-muted); }
+    label { cursor: pointer; min-height: 44px; }
+    label img { width: 32px; }
+    input { width: 23px; height: 23px; accent-color: var(--color-primary); }
+
+    .skins, .badges { display: grid; gap: 12px 16px; }
+    .skins { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 12px; }
+    figure {
+      border: 5px solid var(--color-ink);
+      border-radius: 27px;
+      background: var(--color-text);
+      color: var(--color-ink);
+      box-shadow: 0 6px var(--color-ink);
+      margin: 0;
+      padding: 8px;
+    }
+    .sample {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: var(--color-background);
+      overflow: hidden;
+    }
+    .sample img { width: min(100%, 266px); aspect-ratio: 300 / 88; object-fit: cover; }
+    .caption { justify-content: space-between; padding: 5px 6px 0; flex-wrap: wrap; gap: 4px; }
+    .caption strong { font-size: 1.8125rem; }
+    main:has(#locked:checked) figure:not(:first-child) { background: #CBBFA4; }
+    main:has(#locked:checked) figure:not(:first-child) .sample img {
+      filter: grayscale(.85) brightness(.6);
+    }
+    main:has(#locked:checked) figure:not(:first-child) .sample::after {
+      content: "";
+      position: absolute;
+      inset: 12% 0;
+      background: url("../src/assets/sprites/klinge/schloss.svg") center / contain no-repeat;
+    }
+
+    .badges { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 14px; }
+    button {
+      color: inherit;
+      background: #40311F;
+      border: 4px solid var(--color-ink);
+      border-radius: 26px;
+      padding: 2px 4px 7px;
+      cursor: pointer;
+      font-size: clamp(1.25rem, 2.1vw, 1.625rem);
+      overflow-wrap: anywhere;
+    }
+    button:is(:hover, :focus-visible) { outline: 3px solid var(--color-primary); }
+    .pair { justify-content: center; gap: 6%; }
+    .pair img { width: min(44%, 94px); }
+    .open { filter: grayscale(1) brightness(.75); }
+
+    @media (min-width: 981px) and (max-height: 880px) {
+      .pair img { width: clamp(72px, 10vh, 88px); }
+      .sample img { width: min(100%, 30vh); }
+      .caption strong { font-size: 1.625rem; }
+    }
+
+    [popover] {
+      position: fixed;
+      inset: 4vh 0 auto;
+      width: min(94%, 580px);
+      margin: auto;
+      padding: 10px 24px;
+      border: var(--stroke-ui) solid var(--color-ink);
+      border-radius: 72px;
+      background: var(--color-text);
+      color: var(--color-ink);
+      box-shadow: 0 0 36px 5px #FFD23FBF;
+    }
+    [popover]::backdrop { background: #180C0466; }
+    .notice img { width: min(22%, 100px); }
+    .notice strong { display: block; font-size: clamp(1.35rem, 4vw, 2rem); }
+    .notice span { font-size: clamp(1rem, 3vw, 1.375rem); }
+
+    @media (max-width: 980px) {
+      .skins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .badges { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header p, label { margin-left: 0; }
+      header { justify-content: space-between; }
+      .caption { font-size: 1rem; }
+      .caption strong { font-size: 1.5rem; }
+    }
+    @media (max-width: 560px) {
+      .skins { grid-template-columns: 1fr; }
+      .badges { gap: 8px; }
+      button { font-size: 1.125rem; }
+      [popover] { border-radius: 36px; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Klingen</h1>
+      <div class="particles">
+        <img src="../src/assets/sprites/klinge/funke.svg" alt="Funke">
+        <img src="../src/assets/sprites/klinge/schneeflocke.svg" alt="Schneeflocke">
+        <img src="../src/assets/sprites/klinge/blase.svg" alt="Blase">
+        <img src="../src/assets/sprites/klinge/glitzer.svg" alt="Glitzer">
+      </div>
+      <label>
+        <input type="checkbox" id="locked">
+        Gesperrte Klingen zeigen
+        <img src="../src/assets/sprites/klinge/schloss.svg" alt="">
+      </label>
+    </header>
+    <div class="skins">
+      <figure>
+        <div class="sample"><img src="../src/assets/sprites/klinge/klassik.svg" alt=""></div>
+        <figcaption class="caption"><strong>Klassik</strong>Von Anfang an</figcaption>
+      </figure>
+      <figure>
+        <div class="sample"><img src="../src/assets/sprites/klinge/feuer.svg" alt=""></div>
+        <figcaption class="caption"><strong>Feuer</strong>500 Punkte</figcaption>
+      </figure>
+      <figure>
+        <div class="sample"><img src="../src/assets/sprites/klinge/regenbogen.svg" alt=""></div>
+        <figcaption class="caption"><strong>Regenbogen</strong>1.500 Punkte</figcaption>
+      </figure>
+      <figure>
+        <div class="sample"><img src="../src/assets/sprites/klinge/eis.svg" alt=""></div>
+        <figcaption class="caption"><strong>Eis</strong>3.000 Punkte</figcaption>
+      </figure>
+      <figure>
+        <div class="sample"><img src="../src/assets/sprites/klinge/gift.svg" alt=""></div>
+        <figcaption class="caption"><strong>Gift</strong>5.000 Punkte</figcaption>
+      </figure>
+      <figure>
+        <div class="sample"><img src="../src/assets/sprites/klinge/gold.svg" alt=""></div>
+        <figcaption class="caption"><strong>Gold</strong>Erfolg „Meisterkoch“</figcaption>
+      </figure>
+    </div>
+
+    <header>
+      <h2>Erfolge</h2>
+      <p>Links geschafft, rechts noch offen. Für die Meldung antippen.</p>
+    </header>
+    <div class="badges">
+      <button type="button" popovertarget="erster-schnitt">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/erster-schnitt.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/erster-schnitt.svg" alt="">
+        </span>
+        Erster Schnitt
+      </button>
+      <div popover id="erster-schnitt">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/erster-schnitt.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Erster Schnitt</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="obstsalat">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/obstsalat.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/obstsalat.svg" alt="">
+        </span>
+        Obstsalat
+      </button>
+      <div popover id="obstsalat">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/obstsalat.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Obstsalat</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="gemuesehaendler">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/gemuesehaendler.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/gemuesehaendler.svg" alt="">
+        </span>
+        Gemüsehändler
+      </button>
+      <div popover id="gemuesehaendler">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/gemuesehaendler.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Gemüsehändler</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="dreierpack">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/dreierpack.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/dreierpack.svg" alt="">
+        </span>
+        Dreierpack
+      </button>
+      <div popover id="dreierpack">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/dreierpack.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Dreierpack</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="combo-koenig">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/combo-koenig.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/combo-koenig.svg" alt="">
+        </span>
+        Combo-König
+      </button>
+      <div popover id="combo-koenig">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/combo-koenig.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Combo-König</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="kritiker">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/kritiker.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/kritiker.svg" alt="">
+        </span>
+        Kritiker
+      </button>
+      <div popover id="kritiker">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/kritiker.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Kritiker</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="bombenentschaerfer">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/bombenentschaerfer.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/bombenentschaerfer.svg" alt="">
+        </span>
+        Bombenentschärfer
+      </button>
+      <div popover id="bombenentschaerfer">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/bombenentschaerfer.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Bombenentschärfer</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="ueberlebenskuenstler">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/ueberlebenskuenstler.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/ueberlebenskuenstler.svg" alt="">
+        </span>
+        Überlebenskünstler
+      </button>
+      <div popover id="ueberlebenskuenstler">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/ueberlebenskuenstler.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Überlebenskünstler</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="gegen-die-uhr">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/gegen-die-uhr.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/gegen-die-uhr.svg" alt="">
+        </span>
+        Gegen die Uhr
+      </button>
+      <div popover id="gegen-die-uhr">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/gegen-die-uhr.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Gegen die Uhr</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="power-spieler">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/power-spieler.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/power-spieler.svg" alt="">
+        </span>
+        Power-Spieler
+      </button>
+      <div popover id="power-spieler">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/power-spieler.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Power-Spieler</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="eiskalt">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/eiskalt.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/eiskalt.svg" alt="">
+        </span>
+        Eiskalt
+      </button>
+      <div popover id="eiskalt">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/eiskalt.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Eiskalt</span>
+        </div>
+      </div>
+      <button type="button" popovertarget="meisterkoch">
+        <span class="pair">
+          <img src="../src/assets/sprites/erfolge/meisterkoch.svg" alt="">
+          <img class="open" src="../src/assets/sprites/erfolge/meisterkoch.svg" alt="">
+        </span>
+        Meisterkoch
+      </button>
+      <div popover id="meisterkoch">
+        <div class="notice">
+          <img src="../src/assets/sprites/erfolge/meisterkoch.svg" alt="">
+          <span><strong>Erfolg freigeschaltet!</strong>Meisterkoch · Gold ist jetzt verfügbar!</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

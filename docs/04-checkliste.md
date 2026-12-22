@@ -33,7 +33,7 @@
 - [x] CC-12 Tutorial & Kamera-Check
 - [x] CC-13 Online-Bestenliste (Supabase)
 - [x] CD-02 Logo, Icon & Belohnungs-Bildschirme
-- [ ] CX-05 Klingen-Skins & Erfolgs-Abzeichen
+- [x] CX-05 Klingen-Skins & Erfolgs-Abzeichen
 - [ ] CX-06 Logo & App-Icons
 - [ ] CC-14 Erfolge & Klingen-Skins
 

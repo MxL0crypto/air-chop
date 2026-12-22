@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="spur" d="M16 150C78 150 142 105 240 106"/>
+    <g id="glitzer">
+      <path d="M-9-104Q0-136 9-104C22-36 36-22 104-9Q136 0 104 9C36 22 22 36 9 104Q0 136-9 104C-22 36-36 22-104 9Q-136 0-104-9C-36-22-22-36-9-104Z" fill="#FFD23F"/>
+      <path d="M0-68Q9-9 62 0 9 9 0 68-9 9-62 0-9-9 0-68Z" fill="#FFFFFF"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#E6A400">
+    <use href="#spur" stroke-width="20.48" opacity=".35"/>
+    <use href="#spur" stroke-width="11.6"/>
+    <use href="#spur" stroke="#FFEDAA" stroke-width="5.46"/>
+  </g>
+  <use href="#glitzer" transform="translate(36 126) scale(0.0469)"/>
+  <use href="#glitzer" transform="translate(74 157) scale(0.0625)"/>
+  <use href="#glitzer" transform="translate(96 108) scale(0.0781)"/>
+  <use href="#glitzer" transform="translate(141 149) scale(0.0469)"/>
+  <use href="#glitzer" transform="translate(155 100) scale(0.0625)"/>
+  <use href="#glitzer" transform="translate(197 131) scale(0.0781)"/>
+  <use href="#glitzer" transform="translate(222 145) scale(0.0469)"/>
+</svg>
