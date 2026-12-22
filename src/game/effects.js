@@ -3,6 +3,7 @@
 // =============================================================================
 
 import { EFFECTS } from '../config.js';
+import { drawEffect } from './sprites.js';
 
 // Schrift wie .hit in hud.css: leicht schräg, dicke Kontur, harte Schattenkante.
 function drawHitText(ctx, text, x, y, size, color, scale = 1) {
@@ -32,16 +33,25 @@ const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: re
 export function createEffects({ settings = EFFECTS, random = Math.random } = {}) {
   let flash = 0; // Restzeit in Sekunden
   let shake = 0;
+  let slow = 0; // Restzeit der Verlangsamung nach großer Combo
+  let explosions = []; // { x, y, age }
   let crosses = []; // { x, y, age }
   let labels = []; // { x, y, text, age }
   let banners = []; // { text, color, age }
 
   return {
-    /** Bombe: Blitz und Wackeln. */
-    blast() {
+    /** Bombe an (x, y): Explosion, Blitz und Wackeln. */
+    blast(x, y) {
+      explosions.push({ x, y, age: 0 });
       flash = settings.flashSeconds;
       shake = settings.shakeSeconds;
     },
+    /** Große Combo: kurz verlangsamen. */
+    combo(count) {
+      if (count >= settings.comboSlowCount && !reducedMotion()) slow = settings.comboSlowSeconds;
+    },
+    /** So schnell läuft die Physik gerade (1 = normal). */
+    timeFactor: () => (slow > 0 ? settings.comboSlowFactor : 1),
     cross(x, y) {
       crosses.push({ x, y, age: 0 });
     },
@@ -56,6 +66,9 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
     step(dt) {
       flash = Math.max(0, flash - dt);
       shake = Math.max(0, shake - dt);
+      slow = Math.max(0, slow - dt);
+      for (const explosion of explosions) explosion.age += dt;
+      explosions = explosions.filter((explosion) => explosion.age < settings.explosionSeconds);
       for (const cross of crosses) cross.age += dt;
       crosses = crosses.filter((cross) => cross.age < settings.crossSeconds);
       for (const label of labels) label.age += dt;
@@ -65,9 +78,20 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
     },
     /** Versatz beim Wackeln, wird zum Ende hin kleiner. */
     shakeOffset() {
-      if (shake <= 0) return { x: 0, y: 0 };
+      if (shake <= 0 || reducedMotion()) return { x: 0, y: 0 };
       const strength = settings.shakeStrength * (shake / settings.shakeSeconds);
       return { x: (random() * 2 - 1) * strength, y: (random() * 2 - 1) * strength };
+    },
+    drawExplosions(ctx, height) {
+      ctx.save();
+      const base = ctx.globalAlpha;
+      for (const { x, y, age } of explosions) {
+        const progress = age / settings.explosionSeconds;
+        ctx.globalAlpha = base * Math.min(1, 2 * (1 - progress));
+        const size = settings.explosionSize * height * (0.6 + 0.4 * Math.sqrt(progress));
+        drawEffect(ctx, 'explosion', x * height, y * height, size);
+      }
+      ctx.restore();
     },
     /** Das X bleibt immer ganz im Bild, auch wenn die Frucht am Rand rausfiel. */
     drawCrosses(ctx, width, height) {
@@ -80,6 +104,7 @@ export function createEffects({ settings = EFFECTS, random = Math.random } = {})
         const x = Math.min(width - margin, Math.max(margin, cross.x * height));
         const y = Math.min(height - margin, Math.max(margin, cross.y * height));
         ctx.globalAlpha = base * Math.min(1, 2 * (1 - cross.age / settings.crossSeconds));
+        if (drawEffect(ctx, 'kreuz', x, y, half * 2.7)) continue;
         for (const [color, thickness] of [['#2B1708', 0.6], ['#FF5A4A', 0.34]]) {
           ctx.strokeStyle = color;
           ctx.lineWidth = half * thickness;

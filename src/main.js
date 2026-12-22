@@ -21,7 +21,9 @@ import { createRewards } from './services/rewards.js';
 import { activeSkin } from './services/skins.js';
 import { createSkinParticles } from './game/skinParticles.js';
 import { BLADE, GAME, PARTICLES } from './config.js';
-import { installSymbols } from './ui/art.js';
+import { createLogo, installSymbols } from './ui/art.js';
+import { loadSprites } from './game/sprites.js';
+import { quality } from './game/quality.js';
 import { TEXTS } from './ui/texte.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -78,25 +80,50 @@ const screens = createScreens({
 // --- Hand-Erkennung laden (startet sofort, parallel zur Kamera) ---
 let modelState = 'loading'; // loading | ready | error
 
+// Ladebildschirm: Logo, Meldung und Balken (Grafiken und Hand-Erkennung je zur Hälfte).
+const loadingLabel = document.createElement('p');
+const loadingTrack = document.createElement('div');
+loadingTrack.className = 'loading-track';
+loadingTrack.setAttribute('role', 'progressbar');
+loading.append(createLogo(), loadingLabel, loadingTrack);
+let spriteShare = 0; // 0–1
+
+function showProgress() {
+  const share = (spriteShare + (modelState === 'ready' ? 1 : 0)) / 2;
+  loadingTrack.style.setProperty('--progress', share);
+  loadingTrack.setAttribute('aria-valuenow', Math.round(share * 100));
+}
+
 function updateScreens() {
   const state = camera.getState();
   const cameraOn = state === 'running' || state === 'paused';
+  const loaded = modelState === 'ready' && spriteShare === 1;
   overlay.hidden = cameraOn;
   screenRoot.hidden = !cameraOn || bladeTest !== null;
   // Ladebildschirm: erst zeigen, wenn die Kamera läuft (vorher gibt es den Start-Bildschirm).
-  loading.hidden = !(state === 'running' && modelState !== 'ready');
+  loading.hidden = !(state === 'running' && !loaded);
   const failed = modelState === 'error';
-  const message = document.createElement('p');
-  message.className = failed ? 'error-message' : 'loading-label';
-  if (failed) message.setAttribute('role', 'alert');
-  message.textContent = failed ? TEXTS.loading.modelError : TEXTS.loading.model;
-  loading.replaceChildren(message);
-  if (state === 'running' && modelState === 'ready' && game.getState() === 'loading') {
+  loadingLabel.className = failed ? 'error-message' : 'loading-label';
+  if (failed) loadingLabel.setAttribute('role', 'alert');
+  loadingLabel.textContent = failed ? TEXTS.loading.modelError : TEXTS.loading.model;
+  loadingTrack.hidden = failed;
+  showProgress();
+  if (state === 'running' && loaded && game.getState() === 'loading') {
     // Die Testseiten (?test=…) überspringen das Tutorial.
     game.finishLoading({ showTutorial: !storage.get().tutorialSeen && !zenTest && !bladeTest });
     if (zenTest) game.startRound('zen');
   }
 }
+
+loadSprites(window.innerHeight, (share) => {
+  spriteShare = share;
+  if (share === 1) updateScreens();
+  else showProgress();
+}).catch((error) => {
+  console.error('Grafiken: Laden fehlgeschlagen, es werden Platzhalter benutzt.', error);
+  spriteShare = 1;
+  updateScreens();
+});
 
 camera.onStateChange(updateScreens);
 updateScreens();
@@ -154,6 +181,7 @@ startLoop((seconds, now) => {
     const alpha = game.update(seconds, { handPresent, blocked });
     const field = game.getMode()?.field;
     const state = game.getState();
+    if (state === 'playing') quality.update(seconds);
     if (state === 'tutorial') {
       const tutorial = game.getMode();
       if (!blocked) {
@@ -186,8 +214,8 @@ startLoop((seconds, now) => {
   drawBlade(ctx, blade, now, skin, scale);
   skinParticles.emit(segments, skin, scale, now);
   // Saft und Klingen-Partikel zählen zusammen zur Grenze.
-  skinParticles.draw(ctx, now, PARTICLES.max - (game.getMode()?.field?.getParticleCount() ?? 0));
+  skinParticles.draw(ctx, now, PARTICLES.max * quality.getFactor() - (game.getMode()?.field?.getParticleCount() ?? 0));
   // Außerhalb des Spiels ist die Fingerspitze immer deutlich zu sehen.
   if (!bladeTest && game.getState() !== 'playing' && handPresent && !blocked) drawPointer(ctx, sample.point, height);
-  handView.drawDebug(ctx, blade.getSpeed()); // zuletzt, damit die Messpunkte oben liegen
+  handView.drawDebug(ctx, blade.getSpeed(), quality.getFactor()); // zuletzt, damit die Messpunkte oben liegen
 });

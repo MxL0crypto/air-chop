@@ -73,7 +73,7 @@ export function createHandView({ video, tracker, debug }) {
     ctx.fill();
   }
 
-  function drawDebug(ctx, bladeSpeed) {
+  function drawDebug(ctx, bladeSpeed, effects) {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -95,6 +95,7 @@ export function createHandView({ video, tracker, debug }) {
       `Sicherheit: ${stats.score ? Math.round(stats.score * 100) + ' %' : '–'}`,
       `Hand: ${smoothed ? 'erkannt' : 'nicht erkannt'}`,
       `Klingen-Tempo: ${bladeSpeed.toFixed(2)}`,
+      `Effekte: ${effects < 1 ? 'reduziert' : 'voll'}`,
       'Rot = roh, Grün = geglättet',
     ];
     ctx.font = '600 16px monospace';
@@ -119,7 +120,7 @@ export function createHandView({ video, tracker, debug }) {
       return { point: smoothed, time: detectedAt };
     },
     /** Nur mit ?debug: Handpunkte und Messwerte. ctx muss in CSS-Pixeln zeichnen. */
-    drawDebug(ctx, bladeSpeed) {
+    drawDebug(ctx, bladeSpeed, effects = 1) {
       if (!debug) return;
       frameCount++;
       const now = performance.now();
@@ -128,7 +129,7 @@ export function createHandView({ video, tracker, debug }) {
         frameCount = 0;
         fpsSince = now;
       }
-      drawDebug(ctx, bladeSpeed);
+      drawDebug(ctx, bladeSpeed, effects);
     },
   };
 }

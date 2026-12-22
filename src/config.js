@@ -129,6 +129,8 @@ export const UI = {
   pressMs: 90, // so lange sieht ein geklickter Knopf gedrückt aus
   toastMs: 3000, // so lange steht eine Erfolgs-Meldung oben
   pauseHintMs: 4000, // so lange steht der Pause-Hinweis unten im Spiel
+  popMs: 320, // Nachschwingen, wenn eine Anzeige erscheint
+  popScale: 1.1, // so weit schwingt sie über (1.1 = 10 % größer)
 };
 
 // --- Tutorial ---
@@ -200,6 +202,16 @@ export const PARTICLES = {
   dropSeconds: 0.8, // Lebensdauer eines Tropfens
   stainSeconds: 1.4, // so lange verblasst der Fleck
   stainOpacity: 0.45,
+  stainSize: 0.17, // Größe eines Flecks in Bildschirmhöhen
+};
+
+// --- Automatisch weniger Effekte, wenn das Tablet ruckelt ---
+export const QUALITY = {
+  lowFps: 45, // darunter wird reduziert …
+  highFps: 55, // … darüber wieder voll
+  lowAfterSeconds: 1.5, // so lange muss es ruckeln
+  highAfterSeconds: 8, // so lange muss es wieder flüssig sein
+  reducedFactor: 0.5, // Anteil der Spritzer und Partikel beim Reduzieren
 };
 
 // --- Bomben ---
@@ -281,7 +293,7 @@ export const EFFECTS = {
   flashSeconds: 0.25, // weißer Blitz bei einer Bombe
   flashOpacity: 0.9,
   shakeSeconds: 0.45, // Wackeln bei einer Bombe
-  shakeStrength: 0.02, // größter Ausschlag in Bildschirmhöhen
+  shakeStrength: 0.015, // größter Ausschlag in Bildschirmhöhen
   crossSeconds: 0.9, // rotes X an der Stelle einer verpassten Frucht
   crossSize: 0.09, // Größe des X in Bildschirmhöhen
   labelSeconds: 0.9, // Punktabzug ("-10") an der Stelle der Bombe
@@ -295,4 +307,11 @@ export const EFFECTS = {
   textGap: 0.1, // Abstand: "KRITISCH" über, "Combo" unter der Frucht (Bildschirmhöhen)
   criticalSplash: 2, // so viel größer ist der Spritzer bei einem kritischen Treffer
   freezeSeconds: 0.045, // Stopp-Effekt bei kritisch (0.045 s = 2–3 Bilder)
+  comboSlowCount: 4, // ab so vielen Früchten in einem Schnitt kommt die kurze Verlangsamung
+  comboSlowSeconds: 0.35, // so lange
+  comboSlowFactor: 0.5, // 0.5 = halb so schnell (die Rundenzeit läuft normal)
+  explosionSeconds: 0.45, // Explosions-Bild bei einer Bombe
+  explosionSize: 0.42, // Größe in Bildschirmhöhen
+  burstSeconds: 0.25, // Saft-Stern direkt an der Schnittstelle
+  burstSize: 0.22, // Größe in Bildschirmhöhen
 };

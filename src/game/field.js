@@ -53,6 +53,7 @@ export function createField({
         freeze -= realDt;
         return;
       }
+      dt *= effects.timeFactor();
       if (!stopped) fruits.push(...spawner.update(dt, aspect));
       for (const body of fruits) stepBody(body, dt);
       for (const body of halves) stepBody(body, dt);
@@ -77,7 +78,7 @@ export function createField({
           if (stopped || !segmentHitsFruit(from, to, fruit)) return true;
           if (fruit.isBomb) {
             particles.shatter(fruit.x, fruit.y);
-            effects.blast();
+            effects.blast(fruit.x, fruit.y);
             onBombCut(fruit);
             return false;
           }
@@ -105,6 +106,7 @@ export function createField({
       for (const body of halves) drawFruit(ctx, body, height, alpha);
       for (const body of fruits) drawFruit(ctx, body, height, alpha);
       particles.draw(ctx, height, false);
+      effects.drawExplosions(ctx, height);
       effects.drawCrosses(ctx, width, height);
       ctx.restore();
       effects.drawFlash(ctx, width, height); // Blitz wackelt nicht mit

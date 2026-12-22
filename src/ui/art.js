@@ -3,6 +3,9 @@
 // bildschirme.html), unverändert übernommen. Nur feste Zeichnungen, keine Texte.
 // =============================================================================
 
+import { UI } from '../config.js';
+import logoUrl from '../assets/sprites/logo.svg';
+
 const SYMBOLS = `
   <symbol id="classic" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="var(--color-text)"/><path d="M24 5v38M5 24h38M11 11l26 26M37 11 11 37"/></symbol>
   <symbol id="clock" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="var(--color-text)"/><path d="M24 12v13l9 6"/></symbol>
@@ -20,20 +23,6 @@ const SYMBOLS = `
   <symbol id="rotate" viewBox="0 0 96 96"><rect x="9" y="33" width="78" height="49" rx="8"/><path d="M76 53v9M24 21C35 4 61 5 72 22M72 10v12H60"/></symbol>
   <symbol id="life" viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.5 3c1.9 0 3.5 1 4.5 2.5C13 4 14.6 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z"/></symbol>
 `;
-
-export const BRAND_ORANGE = `<svg class="brand-orange" aria-hidden="true" viewBox="0 0 120 120" stroke="var(--color-ink)" stroke-width="6">
-  <circle cx="60" cy="64" r="44" fill="var(--color-accent)"/>
-  <path d="M60 22c0-12 10-16 20-14-2 10-8 16-20 14z" fill="var(--color-success)" stroke-width="5"/>
-  <path d="M32 52a32 32 0 0 1 20-20" fill="none" stroke="var(--color-text)" stroke-width="7" stroke-linecap="round"/>
-</svg>`;
-
-export const BRAND_MELON = `<svg class="brand-melon" aria-hidden="true" viewBox="0 0 140 90" fill="var(--color-ink)">
-  <path d="M10 12h120a60 60 0 0 1-120 0z" fill="var(--color-success)" stroke="var(--color-ink)" stroke-width="6"/>
-  <path d="M22 12h96a48 48 0 0 1-96 0z" fill="var(--color-danger)"/>
-  <path d="M22 12h96" stroke="var(--color-ink)" stroke-width="5"/>
-  <ellipse cx="50" cy="32" rx="4" ry="7"/><ellipse cx="70" cy="40" rx="4" ry="7"/><ellipse cx="90" cy="32" rx="4" ry="7"/>
-  <path d="M30 26a30 30 0 0 0 10 16" fill="none" stroke="var(--color-text)" stroke-width="5" stroke-linecap="round"/>
-</svg>`;
 
 export const MENU_STREAK = `<svg class="menu-streak" viewBox="0 0 240 100" aria-hidden="true" fill="none" stroke-linecap="round">
   <path d="M8 90Q110 70 230 8" stroke="var(--color-blade)" stroke-width="18" opacity=".35"/>
@@ -61,4 +50,24 @@ export function installSymbols() {
   document.body.append(
     fromMarkup(`<svg id="symbols" aria-hidden="true" width="0" height="0" style="position:absolute">${SYMBOLS}</svg>`),
   );
+}
+
+/** Leichtes Nachschwingen, wenn eine Anzeige erscheint. */
+export function pop(node) {
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  node.animate?.(
+    [{ scale: 0.7 }, { scale: UI.popScale, offset: 0.6 }, { scale: 0.97, offset: 0.8 }, { scale: 1 }],
+    { duration: UI.popMs, easing: 'ease-out' },
+  );
+}
+
+/** Logo von Codex als Überschrift. */
+export function createLogo() {
+  const heading = document.createElement('h1');
+  heading.className = 'logo';
+  const image = document.createElement('img');
+  image.src = logoUrl;
+  image.alt = 'Air Chop';
+  heading.append(image);
+  return heading;
 }

@@ -48,3 +48,9 @@
 .achievement-toast .reward-blade, .new-achievement .reward-blade { width: 14cqw; height: 6cqh; object-fit: cover; }
 .new-rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 1cqw; }
 .new-achievement .reward-badge { height: 6cqh; }
+
+/* Logo als Bild: ohne Schräglage und Schriftschatten, passend begrenzt. */
+.menu-brand > .logo, #overlay > h1.logo, #loading > .logo { margin: 0; transform: none; text-shadow: none; font-size: 0; }
+.logo img { display: block; width: auto; height: min(260px, 24cqh, 27cqw); }
+#overlay .logo img, #loading .logo img { height: min(260px, 32cqh, 30cqw); }
+#overlay:has(.camera-title) .logo img { height: 14cqh; }

@@ -3,7 +3,9 @@
 // Zusammen höchstens PARTICLES.max; die ältesten fallen zuerst weg.
 // =============================================================================
 
-import { BOMB, FRUIT, PARTICLES } from '../config.js';
+import { BOMB, EFFECTS, FRUIT, PARTICLES } from '../config.js';
+import { drawEffect } from './sprites.js';
+import { quality } from './quality.js';
 
 export function createParticles({ settings = PARTICLES, random = Math.random } = {}) {
   let items = []; // Tropfen und Flecken, älteste zuerst
@@ -19,9 +21,14 @@ export function createParticles({ settings = PARTICLES, random = Math.random } =
         const far = (0.03 + random() * 0.04) * size;
         blobs.push([Math.cos(angle) * far, Math.sin(angle) * far, (0.008 + random() * 0.018) * size]);
       }
-      items.push({ stain: true, x, y, color, blobs, age: 0, life: settings.stainSeconds });
+      const pick = (name, count) => `${name}-${1 + Math.floor(random() * count)}`;
+      const angle = random() * Math.PI * 2;
+      items.push({ stain: true, x, y, color, blobs, sprite: pick('fleck', 2), angle, size, age: 0, life: settings.stainSeconds });
+      if (quality.getFactor() === 1) {
+        items.push({ stain: false, burst: true, x, y, color, sprite: pick('spritzer', 3), angle, size, age: 0, life: EFFECTS.burstSeconds });
+      }
 
-      for (let i = 0; i < settings.dropsPerCut * size; i++) {
+      for (let i = 0; i < settings.dropsPerCut * size * quality.getFactor(); i++) {
         const angle = random() * Math.PI * 2;
         const speed = between(settings.dropSpeed) * Math.sqrt(size);
         items.push({
@@ -36,12 +43,13 @@ export function createParticles({ settings = PARTICLES, random = Math.random } =
           life: settings.dropSeconds,
         });
       }
-      if (items.length > settings.max) items.splice(0, items.length - settings.max);
+      const max = settings.max * quality.getFactor();
+      if (items.length > max) items.splice(0, items.length - max);
     },
     step(dt) {
       for (const item of items) {
         item.age += dt;
-        if (item.stain) continue;
+        if (item.stain || item.burst) continue;
         item.vy += FRUIT.gravity * dt;
         item.x += item.vx * dt;
         item.y += item.vy * dt;
@@ -78,6 +86,17 @@ export function createParticles({ settings = PARTICLES, random = Math.random } =
         const fade = 1 - item.age / item.life;
         ctx.globalAlpha = base * fade * (stains ? settings.stainOpacity : 1);
         ctx.fillStyle = item.color;
+        if (item.sprite) {
+          // Fleck bzw. Saft-Stern von Codex; der Stern wächst kurz auf.
+          const share = item.burst ? 0.6 + 0.4 * (item.age / item.life) : 1;
+          const across = (item.burst ? EFFECTS.burstSize : settings.stainSize) * item.size * share * unit;
+          ctx.save();
+          ctx.translate(item.x * unit, item.y * unit);
+          ctx.rotate(item.angle);
+          const drawn = drawEffect(ctx, item.sprite, 0, 0, across, item.color);
+          ctx.restore();
+          if (drawn || item.burst) continue;
+        }
         ctx.beginPath();
         if (item.shard) {
           // Splitter: spitzes Dreieck, das beim Fliegen trudelt

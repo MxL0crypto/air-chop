@@ -64,6 +64,7 @@ export function createScore({ settings = SCORING, random = Math.random } = {}) {
 export function scoreCutEnd(score, effects, activeCutId) {
   const combo = score.endCut(activeCutId);
   if (!combo) return;
+  effects.combo(combo.count);
   effects.label(combo.x, combo.y + EFFECTS.textGap, TEXTS.hits.combo(combo.count, combo.bonus), {
     color: '#FFD23F',
     size: EFFECTS.comboSize,

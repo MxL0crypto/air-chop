@@ -8,7 +8,7 @@
 import { CLASSIC, LEADERBOARD, TIMED, UI } from '../../config.js';
 import { createHoverButton } from '../hoverButton.js';
 import { TUTORIAL_STEPS } from '../../game/tutorial.js';
-import { BRAND_MELON, BRAND_ORANGE, MENU_STREAK, fromMarkup, icon } from '../art.js';
+import { MENU_STREAK, createLogo, fromMarkup, icon, pop } from '../art.js';
 import { TEXTS } from '../texte.js';
 import { checkName } from '../../services/names.js';
 import { createAchievementsScreen, createBladesScreen, createToast, rewardImage } from './rewards.js';
@@ -63,10 +63,9 @@ function createCard(className, label, image) {
 function createMenu({ game, storage, onShowCamera }) {
   const element = el('section', 'screen screen-menu');
 
-  const logo = el('h1', 'logo', 'Air ');
-  logo.append(el('span', '', 'Chop'));
+  const logo = createLogo();
   const brand = el('div', 'menu-brand');
-  brand.append(fromMarkup(BRAND_ORANGE), logo, fromMarkup(BRAND_MELON));
+  brand.append(logo);
 
   const records = {};
   const modeButtons = MENU_MODES.map((mode) => {
@@ -111,6 +110,7 @@ function createMenu({ game, storage, onShowCamera }) {
     element,
     buttons: [...modeButtons, ...extraButtons, tutorial, cameraSwitch],
     enter() {
+      pop(logo);
       const { highscores } = storage.get();
       for (const [id, record] of Object.entries(records)) record.textContent = TEXTS.menu.record(highscores[id]);
     },
@@ -250,7 +250,11 @@ function createPowerupHud() {
       const ids = active.map(({ id }) => id).join();
       if (ids === shown) return;
       shown = ids;
-      for (const [id, { item }] of Object.entries(items)) item.hidden = !active.some((a) => a.id === id);
+      for (const [id, { item }] of Object.entries(items)) {
+        const hidden = !active.some((a) => a.id === id);
+        if (item.hidden && !hidden) pop(item);
+        item.hidden = hidden;
+      }
       // Mehrere Ränder liegen ineinander, damit man jede Farbe sieht.
       frame.style.boxShadow = active.map(({ color }, i) => `inset 0 0 0 ${8 * (i + 1)}px ${color}b3`)
         .concat(active.map(({ color }) => `inset 0 0 60px 20px ${color}66`))
@@ -472,6 +476,7 @@ function createGameOver({ game, storage, leaderboard }) {
         }),
       );
       form.open(mode.result());
+      for (const node of [score, newRecord, ...unlocked.children]) pop(node);
     },
   };
 }

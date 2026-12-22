@@ -6,6 +6,7 @@ import { UI } from '../../config.js';
 import { ACHIEVEMENTS, achievementProgress } from '../../services/achievements.js';
 import { SKINS, activeSkin, isUnlocked } from '../../services/skins.js';
 import { createHoverButton } from '../hoverButton.js';
+import { pop } from '../art.js';
 import { TEXTS } from '../texte.js';
 
 const sprites = (files) =>
@@ -58,6 +59,7 @@ export function createToast() {
       const title = el('strong', '', TEXTS.rewards[reward.kind]);
       element.replaceChildren(rewardImage(reward), el('div', '', title, reward.name));
       element.hidden = false;
+      pop(element);
       left = UI.toastMs;
     },
   };

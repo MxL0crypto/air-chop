@@ -7,7 +7,9 @@
 
 import { BOMB } from '../config.js';
 import { drawBombShape } from './entities/bomb.js';
-import { drawPowerupShape } from './entities/powerup.js';
+import { POWERUP_TYPES, drawPowerupShape } from './entities/powerup.js';
+import { BOMB_TYPE } from './entities/bomb.js';
+import { FRUIT_TYPES } from './fruitTypes.js';
 
 const files = import.meta.glob('../assets/sprites/*.svg', { eager: true, query: '?url', import: 'default' });
 const RASTER = 256; // Zeichenfläche der SVGs (DESIGN.md)
@@ -48,17 +50,71 @@ function measureExtent(image) {
   return maxX < 0 ? 1 : Math.max(maxX - minX + 1, maxY - minY + 1) / RASTER;
 }
 
+const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
+
+// Bitmap eines Sprites in der gebrauchten Größe; wird nur bei neuer Größe neu gebaut.
+function bake(sprite, whole, type, unit) {
+  whole.extent ||= measureExtent(whole.image); // Hälften nutzen denselben Maßstab
+  const size = (Math.max(type.width, type.height) * unit) / whole.extent;
+  const pixels = Math.ceil(size * pixelRatio());
+  if (sprite.bitmap?.width !== pixels) sprite.bitmap = rasterize(sprite.image, pixels);
+  return size;
+}
+
 // Zeichnet die SVG um (0,0). Gibt false zurück, wenn es keine gibt.
 function drawSprite(ctx, type, suffix, unit) {
   const sprite = sprites.get(type.id + suffix);
   const whole = sprites.get(type.id);
   if (!ready(sprite) || !ready(whole)) return false;
-  whole.extent ||= measureExtent(whole.image); // Hälften nutzen denselben Maßstab
-  const size = (Math.max(type.width, type.height) * unit) / whole.extent;
-  const pixels = Math.ceil(size * Math.min(window.devicePixelRatio || 1, 2));
-  if (sprite.bitmap?.width !== pixels) sprite.bitmap = rasterize(sprite.image, pixels);
+  const size = bake(sprite, whole, type, unit);
   ctx.drawImage(sprite.bitmap, -size / 2, -size / 2, size, size);
   return true;
+}
+
+const tinted = new Map(); // "Name Farbe" → Bitmap
+
+/**
+ * Effekt-Grafik (Fleck, Spritzer, Explosion, Kreuz) mittig auf (x, y) in Pixeln.
+ * color: färbt eine weiße Grafik ein. false = Grafik fehlt.
+ */
+export function drawEffect(ctx, name, x, y, size, color = '') {
+  const sprite = sprites.get(name);
+  if (!ready(sprite)) return false;
+  const key = `${name} ${color}`;
+  let bitmap = tinted.get(key);
+  if (!bitmap) {
+    bitmap = rasterize(sprite.image, name === 'explosion' ? 512 : RASTER);
+    if (color) {
+      const paint = bitmap.getContext('2d');
+      paint.globalCompositeOperation = 'source-in';
+      paint.fillStyle = color;
+      paint.fillRect(0, 0, bitmap.width, bitmap.height);
+    }
+    tinted.set(key, bitmap);
+  }
+  ctx.drawImage(bitmap, x - size / 2, y - size / 2, size, size);
+  return true;
+}
+
+/**
+ * Alle Früchte, Bomben und Power-ups vorab in Bitmaps umwandeln.
+ * @param {number} unit  Pixel pro Bildschirmhöhe
+ * @param {(share: number) => void} onProgress  0–1
+ */
+export async function loadSprites(unit, onProgress = () => {}) {
+  const types = [...FRUIT_TYPES, BOMB_TYPE, ...POWERUP_TYPES];
+  let done = 0;
+  for (const type of types) {
+    const parts = ['', '-links', '-rechts'].map((suffix) => sprites.get(type.id + suffix));
+    // complete wird auch bei einem Ladefehler wahr: Dann bleibt der Platzhalter.
+    await Promise.all(parts.map((sprite) => sprite && !sprite.image.complete && new Promise((resolve) => {
+      sprite.image.addEventListener('load', resolve, { once: true });
+      sprite.image.addEventListener('error', resolve, { once: true });
+    })));
+    if (ready(parts[0])) for (const sprite of parts) if (ready(sprite)) bake(sprite, parts[0], type, unit);
+    onProgress(++done / types.length);
+    await new Promise((resolve) => setTimeout(resolve)); // Balken zeichnen lassen
+  }
 }
 
 // Platzhalter: Oval mit dickem Umriss und Namen; Hälften zeigen eine Schnittfläche.

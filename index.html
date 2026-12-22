@@ -8,6 +8,11 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Air Chop</title>
+    <meta name="theme-color" content="#2A2016" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="%BASE_URL%icons/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/apple-touch-icon.png" />
     <!-- Aussehen von Codex (src/styles/). base.css lädt Schriften und Farben selbst. -->
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/buttons.css" />
@@ -22,7 +27,7 @@
 
     <!-- Overlay: hier erscheinen Menüs, HUD und Hinweise über der Spielfläche -->
     <div id="overlay">
-      <h1 class="logo">Air <span>Chop</span></h1>
+      <h1 class="logo"><img src="/src/assets/sprites/logo.svg" alt="Air Chop" width="660" height="260" /></h1>
       <!-- Start- und Fehler-Bildschirm der Kamera (baut src/camera/camera.js hier ein) -->
     </div>
 
